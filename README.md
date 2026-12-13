@@ -1,0 +1,101 @@
+# Akıllı Ev Otomasyonu
+
+Evdeki odaları ve akıllı cihazları (lamba, termostat, priz, perde, kamera, kapı kilidi, televizyon)
+tek bir masaüstü uygulamasından yönetmek için geliştirilen bir Windows Forms uygulaması.
+Nesne Tabanlı Programlama dersi dönem projesidir.
+
+> 🚧 Proje geliştirme aşamasındadır. Yol haritası için [PLAN.md](PLAN.md) dosyasına bakın.
+
+## Özellikler
+
+- Kullanıcı girişi; **Yönetici** ve **Kullanıcı** rolleri
+- Şifreler PBKDF2 (SHA-256) ile hash'lenerek saklanır
+- Oda ve cihaz yönetimi (ekle, listele, güncelle, sil)
+- Cihazları açma/kapatma; parlaklık, sıcaklık ve perde açıklığı ayarı
+- Cihaz türüne göre anlık tahmini enerji tüketimi
+- İlk açılışta veritabanı ve örnek veri otomatik oluşturulur
+
+**Planlananlar:** DevExpress arayüz, senaryolar ("Evden Çıkış", "Gece Modu"), aktivite günlüğü,
+Excel/PDF dışa aktarma ve **Claude API** ile doğal dil komutları ("salonu karart, klimayı 22 yap").
+
+## Kullanılan teknolojiler
+
+| Alan | Teknoloji |
+|---|---|
+| Dil / ortam | C#, .NET 10, Visual Studio 2026 |
+| Arayüz | Windows Forms, DevExpress WinForms *(eklenecek)* |
+| Veritabanı | SQLite |
+| Veri erişimi | Entity Framework Core 10 (Code First, migration) |
+| Yapay zeka | Anthropic Claude API *(eklenecek)* |
+
+## Kurulum ve çalıştırma
+
+1. [.NET 10 SDK](https://dotnet.microsoft.com/download) ve Visual Studio 2026'yı (".NET masaüstü geliştirme" iş yükü) kurun.
+2. Repoyu klonlayın:
+   ```powershell
+   git clone https://github.com/reyyandemir07/SmartHomeAutomat-on.git
+   ```
+3. `SmartHomeAutomatıon.slnx` dosyasını Visual Studio ile açıp **F5** ile çalıştırın.
+   Komut satırından çalıştırmak için:
+   ```powershell
+   dotnet run --project WinFormsApp1
+   ```
+4. Varsayılan giriş bilgileri: kullanıcı adı `admin`, şifre `admin123`.
+
+Veritabanı (`smart_home.db`) uygulamanın çalıştığı klasörde ilk açılışta oluşturulur ve repoya eklenmez.
+
+### Migration eklemek
+
+EF Core aracı projede yerel araç olarak tanımlıdır:
+
+```powershell
+dotnet tool restore
+dotnet ef migrations add <MigrationAdi> --project WinFormsApp1
+```
+
+## Mimari
+
+Katmanlı bir yapı kullanılır; arayüz veritabanına doğrudan erişmez:
+
+```
+Forms (arayüz)  →  Services (iş mantığı)  →  Data (EF Core, Repository<T>)  →  Models (varlıklar)
+```
+
+| Klasör | İçerik |
+|---|---|
+| `Models/` | `EntityBase`, soyut `Device` ve alt sınıfları, `IAdjustable`, `Room`, `User`, `DeviceFactory` |
+| `Data/` | `SmartHomeDbContext`, `IRepository<T>`, `Repository<T>`, `DbSeeder` |
+| `Services/` | `ServiceBase`, `AuthService`, `RoomService`, `DeviceService`, `UserService` |
+| `Security/` | `PasswordHasher` |
+| `Forms/` | `LoginForm`, `MainForm` |
+
+### Cihaz sınıf hiyerarşisi
+
+```
+EntityBase (soyut)
+└── Device (soyut)            DeviceName, IsActive, Room · TurnOn/TurnOff · StatusText · EstimatedPowerWatts
+    ├── AdjustableDevice (soyut, IAdjustable)   Value, MinValue, MaxValue, Unit, SetValue
+    │   ├── Light          0-100 %
+    │   ├── Thermostat     16-30 °C
+    │   └── Curtain        0-100 %
+    ├── SmartPlug
+    ├── Camera
+    ├── DoorLock
+    └── Television
+```
+
+Tüm cihazlar veritabanında tek `Devices` tablosunda tutulur (Table-Per-Hierarchy); `DeviceType` sütunu hangi
+sınıf olduğunu belirtir.
+
+## Veritabanı
+
+| Tablo | Alanlar |
+|---|---|
+| Users | Id, Username (benzersiz), PasswordHash, Role |
+| Rooms | Id, RoomName, Floor |
+| Devices | Id, DeviceName, DeviceType, IsActive, Value, RoomId → Rooms |
+
+## Yapay zeka kullanımı hakkında
+
+Bu projenin geliştirilmesinde kod yardımı için yapay zeka aracı (Claude Code) kullanılmıştır;
+ilgili commit'ler `Co-Authored-By` satırıyla işaretlenmiştir.
