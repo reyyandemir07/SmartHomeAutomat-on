@@ -1,99 +1,120 @@
 # Akıllı Ev Otomasyonu: Proje Planı
 
+Nesne Tabanlı Programlama dersi dönem projesi. Plan, **Dönem Projesi Föyü** kurallarına göre hazırlanmıştır.
+
 ## 1. Amaç
 
-Bir evdeki odaları ve bu odalardaki akıllı cihazları (lamba, klima/termostat, priz, perde,
-kamera, kapı kilidi vb.) tek bir masaüstü uygulamasından yönetmek:
+Bir evdeki odaları ve akıllı cihazları (lamba, termostat, priz, perde, kamera, kapı kilidi, TV)
+tek bir masaüstü uygulamasından yönetmek:
 
-- Kullanıcılar giriş yapar; **Yönetici** her şeyi düzenleyebilir, **Kullanıcı** yalnızca cihazları kontrol eder.
-- Cihazlar açılıp kapatılabilir; ayarlanabilir değeri olanlar (parlaklık %, sıcaklık °C, perde açıklığı %) değiştirilebilir.
-- Senaryolar ("Evden Çıkış", "Gece Modu") ile tek tıkla birden çok cihaz yönetilir.
-- Zamanlanmış kurallar ("Her gün 07:00'de salon lambasını aç") çalışır.
-- Tüm işlemler bir **aktivite günlüğüne** kaydedilir.
+- Kullanıcılar giriş yapar; **Yönetici** her şeyi düzenler, **Kullanıcı** yalnızca cihazları kontrol eder.
+- Cihazlar açılıp kapatılır; ayarlanabilir değeri olanlar (parlaklık, sıcaklık, perde açıklığı) değiştirilir.
+- Senaryolar ("Evden Çıkış", "Gece Modu") tek tıkla birden çok cihazı yönetir.
+- Tüm işlemler **aktivite günlüğüne** yazılır; raporlanabilir ve dışa aktarılabilir.
+- **Yapay zeka asistanı** (Claude API): "Salonu karart, klimayı 22 yap" gibi doğal dil komutlarını uygular,
+  günlüğe ve cihaz durumuna bakarak enerji tasarrufu önerileri üretir.
 
-## 2. Teknoloji
+## 2. Föy kurallarına uyum
 
-| Katman | Seçim |
+| Kural | Projede karşılığı |
 |---|---|
-| Arayüz | Windows Forms (.NET 10) |
-| Veri erişimi | Entity Framework Core 10 |
-| Veritabanı | SQLite (`smart_home.db`, uygulama klasöründe) |
-| Şifreleme | PBKDF2 (SHA-256), `System.Security.Cryptography` |
-| Test | xUnit + EF Core InMemory/SQLite in-memory (Aşama 6) |
+| Visual Studio + C#, Windows Forms | .NET 10 WinForms projesi |
+| **DevExpress arayüz (zorunlu)** | XtraForm, RibbonControl, GridControl, LayoutControl, TileControl, XtraReports/grid dışa aktarma |
+| Veritabanı (Access hariç), EF Core önerilir | SQLite + Entity Framework Core 10 |
+| GitHub, düzenli commit, README | Her aşama ayrı dal ve küçük, anlamlı commit'ler; README |
+| Gizli bilgiler repoya girmez | Claude API anahtarı ortam değişkeninden okunur (`ANTHROPIC_API_KEY`); `.gitignore` |
+| **Yapay zeka (zorunlu, +10)** | Claude API, `HttpClient` ile; doğal dil komutları + öneri |
+| OOP kavramları | Bkz. bölüm 4 |
+| CRUD + birden fazla ilişkili tablo | Users, Rooms, Devices, Scenes, SceneActions, ActivityLogs |
+| Girdi doğrulama, anlamlı hata mesajları | Property'lerde doğrulama + `ValidationException` + kullanıcıya mesaj |
+| (Opsiyonel) Raporlama / dışa aktarma | Aktivite günlüğü ve cihaz listesi Excel/PDF |
 
-## 3. Klasör yapısı (hedef)
+## 3. Mimari (katmanlı)
 
 ```
-SmartHomeAutomatıon/
-├─ PLAN.md, README.md, .gitignore, dotnet-tools.json
-├─ SmartHomeAutomatıon.slnx
-└─ WinFormsApp1/
-   ├─ Models/        Room, Device, User, DeviceType, UserRole, Scene, SceneAction, Schedule, ActivityLog
-   ├─ Data/          SmartHomeDbContext, DbSeeder
-   ├─ Services/      AuthService, DeviceService, SceneService, ScheduleService, ActivityLogger
-   ├─ Security/      PasswordHasher
-   ├─ Forms/         LoginForm, MainForm, RoomEditForm, DeviceEditForm, UserManagementForm, SceneForm, ...
-   ├─ Migrations/
-   └─ Program.cs
+UI (Forms, DevExpress)
+   │  yalnızca servisleri çağırır
+Business (Services)      AuthService, DeviceService, RoomService, UserService, SceneService, AiAssistantService
+   │  IRepository<T> üzerinden
+DataAccess (Data)        SmartHomeDbContext, Repository<T>, DbSeeder
+   │
+Entities (Models)        EntityBase, Device ve alt sınıfları, Room, User, Scene, ActivityLog
 ```
 
-## 4. Veri modeli
+Klasörler: `Models/`, `Data/`, `Services/`, `Security/`, `Forms/`, `Migrations/`.
 
-- **Room**: Id, RoomName, Floor, Devices
-- **Device**: Id, DeviceName, DeviceType (enum), IsActive, Value, RoomId
-  - `Value` anlamı türe göre: Lamba = parlaklık 0–100, Termostat = sıcaklık 16–30, Perde = açıklık 0–100, diğerleri kullanılmaz.
-- **User**: Id, Username (benzersiz), PasswordHash, Role (Admin/User)
-- **Scene** (Aşama 5): Id, Name, Actions → **SceneAction**: DeviceId, TurnOn, Value
-- **Schedule** (Aşama 5): Id, DeviceId veya SceneId, Time, Days, IsEnabled
-- **ActivityLog** (Aşama 5): Id, Timestamp, Username, Message
+## 4. OOP kavramları nerede?
 
-## 5. Aşamalar
+| Kavram | Kullanım |
+|---|---|
+| Sınıf ve nesne | Room, User, Scene, ActivityLog ve cihaz sınıfları |
+| Kapsülleme | Doğrulamalı property'ler (boş ad, değer aralığı), `private set`, servislerde gizli repository |
+| Soyut sınıf | `EntityBase`, `Device`, `AdjustableDevice` |
+| Kalıtım | `Light`, `Thermostat`, `Curtain` : `AdjustableDevice` : `Device`; `SmartPlug`, `Camera`, `DoorLock`, `Television` : `Device` (EF Core TPH) |
+| Çok biçimlilik | `StatusText`, `EstimatedPowerWatts`, `TurnOn/TurnOff` her cihazda farklı (`override`) |
+| Interface | `IAdjustable`, `IRepository<T>`, `IAiClient` |
+| Generic yapılar | `Repository<T> where T : EntityBase`, `List<T>`, `Dictionary<DeviceType, Func<Device>>` (fabrika) |
+| İstisna yönetimi | Servislerde `try/catch`, `ValidationException`, veritabanı/HTTP hataları için kullanıcı mesajı |
 
-### Aşama 1: Temel altyapı ✅ (bu dalda)
-- [x] Kökteki bozuk/kopya model dosyalarını kaldır, modelleri `Models/` altına taşı ve namespace ver
-- [x] `DeviceType` ve `UserRole` enum'ları; nullable uyarılarını giderecek varsayılan değerler
-- [x] Şifreleri düz metin yerine hash olarak sakla (`PasswordHash`)
-- [x] Kullanıcı adı için benzersiz indeks
-- [x] Açılışta otomatik migration + örnek veri (varsayılan yönetici, odalar, cihazlar)
-- [x] `.gitignore` (bin/obj/.vs/db dosyaları depoya girmesin)
+## 5. Veritabanı tasarımı
 
-### Aşama 2: Giriş ekranı ✅ (bu dalda)
-- [x] `LoginForm`: kullanıcı adı/şifre, hatalı girişte uyarı
-- [x] `AuthService` + oturumdaki kullanıcıyı tutan `Session`
-- [x] Başarılı girişte ana pencere açılır
+- **Users** (Id, Username *benzersiz*, PasswordHash, Role)
+- **Rooms** (Id, RoomName, Floor)
+- **Devices** (Id, DeviceName, DeviceType *ayırıcı*, IsActive, Value, RoomId → Rooms)
+- **Scenes** (Id, Name, Description)
+- **SceneActions** (Id, SceneId → Scenes, DeviceId → Devices, TurnOn, Value)
+- **ActivityLogs** (Id, Timestamp, UserId → Users, DeviceId → Devices *boş olabilir*, Message, Source: Manuel/Senaryo/YapayZeka)
 
-### Aşama 3: Ana panel (kontrol ekranı)
-- [ ] Solda oda listesi, sağda seçili odanın cihaz kartları
-- [ ] Her kartta: ikon/tür, ad, Aç/Kapat düğmesi, değer kaydırıcısı (türe göre)
-- [ ] Değişiklikler anında veritabanına yazılır
-- [ ] Üstte özet: açık cihaz sayısı, ortalama sıcaklık
+## 6. Aşamalar
 
-### Aşama 4: Yönetim ekranları (yalnızca Yönetici)
-- [ ] Oda ekle/düzenle/sil
-- [ ] Cihaz ekle/düzenle/sil, oda değiştir
-- [ ] Kullanıcı ekle/sil, rol değiştir, şifre sıfırla
-- [ ] Doğrulama: boş ad, aynı kullanıcı adı, değer aralıkları
+### Aşama 1: Temel altyapı ✅
+- [x] Modeller, enum'lar, şifre hash'leme, benzersiz kullanıcı adı
+- [x] Otomatik migration + örnek veri, `.gitignore`
 
-### Aşama 5: Otomasyon
-- [ ] Senaryolar: oluştur, düzenle, tek tıkla çalıştır ("Tümünü Kapat" hazır gelir)
-- [ ] Zamanlayıcı: `System.Windows.Forms.Timer` ile dakikada bir kontrol eden kural motoru
-- [ ] Aktivite günlüğü ekranı (filtrelenebilir liste)
+### Aşama 2: Giriş ekranı ✅
+- [x] LoginForm, AuthService, Session
 
-### Aşama 6: Kalite ve teslim
-- [ ] Servis katmanı için birim testleri (xUnit)
-- [ ] Hata yönetimi (veritabanı kilitli/bozuk vb.)
-- [ ] README: kurulum, ekran görüntüleri, varsayılan giriş bilgileri
-- [ ] GitHub'a gönderim, `master`'a birleştirme
+### Aşama 3: OOP yeniden tasarımı ve katmanlar
+- [x] Soyut `Device` + alt sınıflar (TPH), `IAdjustable`, cihaz fabrikası
+- [x] `EntityBase`, `IRepository<T>` / `Repository<T>`
+- [x] Servis katmanı: DeviceService, RoomService, UserService; `ValidationException`
+- [x] README
 
-### İsteğe bağlı fikirler
-- Proje adını `WinFormsApp1` → `SmartHome.App` olarak değiştirmek
-- Enerji tüketimi tahmini ve grafikleri
-- Sensör simülasyonu (sıcaklık/hareket) ve sensöre bağlı kurallar
-- Koyu tema
+### Aşama 4: DevExpress arayüz *(DevExpress kurulumu gerekli)*
+- [ ] DevExpress paketleri ve lisans, XtraForm'a geçiş
+- [ ] Giriş ekranı DevExpress kontrolleriyle
+- [ ] Ana ekran: Ribbon menü, solda oda listesi, sağda cihaz kartları (TileControl) veya GridControl
+- [ ] Cihaz kartında Aç/Kapat (ToggleSwitch) ve değer kaydırıcısı (TrackBarControl)
 
-## 6. Varsayılan giriş
+### Aşama 5: CRUD ekranları
+- [ ] Oda ekle/düzenle/sil (GridControl + LayoutControl düzenleme formu)
+- [ ] Cihaz ekle/düzenle/sil (tür seçimi, oda seçimi, değer aralığı doğrulaması)
+- [ ] Kullanıcı yönetimi (yalnızca Yönetici): ekle, sil, rol, şifre sıfırlama
 
-İlk çalıştırmada veritabanı boşsa oluşturulur:
+### Aşama 6: Senaryolar ve aktivite günlüğü
+- [ ] Scenes, SceneActions, ActivityLogs tabloları (migration)
+- [ ] Senaryo oluştur/düzenle/çalıştır
+- [ ] Günlük ekranı, filtreleme; Excel/PDF dışa aktarma
 
-- Kullanıcı adı: `admin`
-- Şifre: `admin123` (ilk girişten sonra değiştirilmesi önerilir)
+### Aşama 7: Yapay zeka asistanı (Claude API)
+- [ ] `IAiClient` + `ClaudeClient` (`HttpClient`, Messages API, tool use ile cihaz komutları)
+- [ ] Asistan paneli: doğal dil komutu → cihaz işlemleri → sonuç mesajı
+- [ ] "Enerji önerisi al" düğmesi
+- [ ] API anahtarı yoksa/hata olursa anlaşılır mesaj
+
+### Aşama 8: Teslim
+- [ ] Hata yönetimi gözden geçirme, son testler
+- [ ] README'ye ekran görüntüleri
+- [ ] Yazılı rapor (kapak, özet, teknolojiler, ER şeması, sınıf yapısı, ekran görüntüleri, zorluklar, sonuç)
+- [ ] Sunum/demo senaryosu
+- [ ] Repo herkese açık veya hocaya erişim verilmiş olmalı
+
+## 7. Notlar
+
+- **DevExpress deneme süresi 30 gündür.** Kurulumu Aşama 4'e başlarken yapın; teslim tarihi bu süre içinde kalmalı.
+- **Akademik dürüstlük:** Föy gereği, geliştirmede yapay zeka araçlarından (Claude Code) yararlanıldığı raporda belirtilmelidir.
+  Commit'lerdeki `Co-Authored-By` satırları da bunu gösterir. Demo ve sunumda kodun her bölümünü açıklayabilmek gerekir.
+
+## 8. Varsayılan giriş
+
+İlk çalıştırmada veritabanı boşsa oluşturulur: kullanıcı adı `admin`, şifre `admin123`.
