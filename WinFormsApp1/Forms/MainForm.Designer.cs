@@ -17,137 +17,414 @@ namespace WinFormsApp1.Forms
 
         private void InitializeComponent()
         {
-            pnlTop = new Panel();
-            lblWelcome = new Label();
-            btnLogout = new Button();
-            splitMain = new SplitContainer();
-            lblRooms = new Label();
-            lstRooms = new ListBox();
-            lvDevices = new ListView();
-            colName = new ColumnHeader();
-            colType = new ColumnHeader();
-            colState = new ColumnHeader();
-            colValue = new ColumnHeader();
-            lblDevices = new Label();
-            pnlTop.SuspendLayout();
-            ((System.ComponentModel.ISupportInitialize)splitMain).BeginInit();
-            splitMain.Panel1.SuspendLayout();
-            splitMain.Panel2.SuspendLayout();
-            splitMain.SuspendLayout();
+            ribbon = new DevExpress.XtraBars.Ribbon.RibbonControl();
+            btnRefresh = new DevExpress.XtraBars.BarButtonItem();
+            btnAllOff = new DevExpress.XtraBars.BarButtonItem();
+            btnExport = new DevExpress.XtraBars.BarButtonItem();
+            btnLogout = new DevExpress.XtraBars.BarButtonItem();
+            skinGallery = new DevExpress.XtraBars.SkinRibbonGalleryBarItem();
+            barUser = new DevExpress.XtraBars.BarStaticItem();
+            barActive = new DevExpress.XtraBars.BarStaticItem();
+            barPower = new DevExpress.XtraBars.BarStaticItem();
+            pageHome = new DevExpress.XtraBars.Ribbon.RibbonPage();
+            grpControl = new DevExpress.XtraBars.Ribbon.RibbonPageGroup();
+            grpReport = new DevExpress.XtraBars.Ribbon.RibbonPageGroup();
+            grpAccount = new DevExpress.XtraBars.Ribbon.RibbonPageGroup();
+            pageView = new DevExpress.XtraBars.Ribbon.RibbonPage();
+            grpSkins = new DevExpress.XtraBars.Ribbon.RibbonPageGroup();
+            statusBar = new DevExpress.XtraBars.Ribbon.RibbonStatusBar();
+            split = new DevExpress.XtraEditors.SplitContainerControl();
+            grpRooms = new DevExpress.XtraEditors.GroupControl();
+            gridRooms = new DevExpress.XtraGrid.GridControl();
+            viewRooms = new DevExpress.XtraGrid.Views.Grid.GridView();
+            colRoomName = new DevExpress.XtraGrid.Columns.GridColumn();
+            colFloor = new DevExpress.XtraGrid.Columns.GridColumn();
+            colDeviceCount = new DevExpress.XtraGrid.Columns.GridColumn();
+            grpDevices = new DevExpress.XtraEditors.GroupControl();
+            gridDevices = new DevExpress.XtraGrid.GridControl();
+            viewDevices = new DevExpress.XtraGrid.Views.Grid.GridView();
+            colName = new DevExpress.XtraGrid.Columns.GridColumn();
+            colType = new DevExpress.XtraGrid.Columns.GridColumn();
+            colRoom = new DevExpress.XtraGrid.Columns.GridColumn();
+            colIsOn = new DevExpress.XtraGrid.Columns.GridColumn();
+            colValue = new DevExpress.XtraGrid.Columns.GridColumn();
+            colStatus = new DevExpress.XtraGrid.Columns.GridColumn();
+            colPower = new DevExpress.XtraGrid.Columns.GridColumn();
+            repoToggle = new DevExpress.XtraEditors.Repository.RepositoryItemToggleSwitch();
+            repoEmpty = new DevExpress.XtraEditors.Repository.RepositoryItemTextEdit();
+            ((System.ComponentModel.ISupportInitialize)ribbon).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)split).BeginInit();
+            split.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)grpRooms).BeginInit();
+            grpRooms.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)gridRooms).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)viewRooms).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)grpDevices).BeginInit();
+            grpDevices.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)gridDevices).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)viewDevices).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)repoToggle).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)repoEmpty).BeginInit();
             SuspendLayout();
             //
-            // pnlTop
+            // ribbon
             //
-            pnlTop.Controls.Add(lblWelcome);
-            pnlTop.Controls.Add(btnLogout);
-            pnlTop.Dock = DockStyle.Top;
-            pnlTop.Name = "pnlTop";
-            pnlTop.Padding = new Padding(12, 8, 12, 8);
-            pnlTop.Size = new Size(900, 52);
+            ribbon.ExpandCollapseItem.Id = 0;
+            ribbon.Items.AddRange(new DevExpress.XtraBars.BarItem[] {
+                ribbon.ExpandCollapseItem, btnRefresh, btnAllOff, btnExport, btnLogout, skinGallery, barUser, barActive, barPower });
+            ribbon.Location = new Point(0, 0);
+            ribbon.MaxItemId = 9;
+            ribbon.Name = "ribbon";
+            ribbon.Pages.AddRange(new DevExpress.XtraBars.Ribbon.RibbonPage[] { pageHome, pageView });
+            ribbon.RibbonStyle = DevExpress.XtraBars.Ribbon.RibbonControlStyle.Office2019;
+            ribbon.ShowApplicationButton = DevExpress.Utils.DefaultBoolean.False;
+            ribbon.ShowToolbarCustomizeItem = false;
+            ribbon.StatusBar = statusBar;
+            ribbon.Toolbar.ShowCustomizeItem = false;
             //
-            // lblWelcome
+            // btnRefresh
             //
-            lblWelcome.Dock = DockStyle.Fill;
-            lblWelcome.Font = new Font("Segoe UI", 12F, FontStyle.Bold);
-            lblWelcome.Name = "lblWelcome";
-            lblWelcome.TextAlign = ContentAlignment.MiddleLeft;
+            btnRefresh.Caption = "Yenile";
+            btnRefresh.Id = 1;
+            btnRefresh.Name = "btnRefresh";
+            btnRefresh.ItemShortcut = new DevExpress.XtraBars.BarShortcut(Keys.F5);
+            btnRefresh.ItemClick += btnRefresh_ItemClick;
+            //
+            // btnAllOff
+            //
+            btnAllOff.Caption = "Tümünü Kapat";
+            btnAllOff.Id = 2;
+            btnAllOff.Name = "btnAllOff";
+            btnAllOff.ItemClick += btnAllOff_ItemClick;
+            //
+            // btnExport
+            //
+            btnExport.Caption = "Dışa Aktar";
+            btnExport.Id = 3;
+            btnExport.Name = "btnExport";
+            btnExport.ItemClick += btnExport_ItemClick;
             //
             // btnLogout
             //
-            btnLogout.Dock = DockStyle.Right;
+            btnLogout.Caption = "Çıkış Yap";
+            btnLogout.Id = 4;
             btnLogout.Name = "btnLogout";
-            btnLogout.Size = new Size(110, 36);
-            btnLogout.Text = "Çıkış Yap";
-            btnLogout.Click += btnLogout_Click;
+            btnLogout.ItemClick += btnLogout_ItemClick;
             //
-            // splitMain
+            // skinGallery
             //
-            splitMain.Dock = DockStyle.Fill;
-            splitMain.Name = "splitMain";
-            splitMain.Panel1.Controls.Add(lstRooms);
-            splitMain.Panel1.Controls.Add(lblRooms);
-            splitMain.Panel1.Padding = new Padding(12, 0, 0, 12);
-            splitMain.Panel2.Controls.Add(lvDevices);
-            splitMain.Panel2.Controls.Add(lblDevices);
-            splitMain.Panel2.Padding = new Padding(0, 0, 12, 12);
-            splitMain.Size = new Size(900, 498);
-            splitMain.SplitterDistance = 240;
+            skinGallery.Caption = "Tema";
+            skinGallery.Id = 5;
+            skinGallery.Name = "skinGallery";
             //
-            // lblRooms
+            // barUser / barActive / barPower
             //
-            lblRooms.Dock = DockStyle.Top;
-            lblRooms.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
-            lblRooms.Name = "lblRooms";
-            lblRooms.Size = new Size(228, 28);
-            lblRooms.Text = "Odalar";
+            barUser.Id = 6;
+            barUser.Name = "barUser";
+            barActive.Id = 7;
+            barActive.Name = "barActive";
+            barPower.Id = 8;
+            barPower.Name = "barPower";
             //
-            // lstRooms
+            // pageHome
             //
-            lstRooms.Dock = DockStyle.Fill;
-            lstRooms.IntegralHeight = false;
-            lstRooms.Name = "lstRooms";
-            lstRooms.SelectedIndexChanged += lstRooms_SelectedIndexChanged;
+            pageHome.Groups.AddRange(new DevExpress.XtraBars.Ribbon.RibbonPageGroup[] { grpControl, grpReport, grpAccount });
+            pageHome.Name = "pageHome";
+            pageHome.Text = "Ana Sayfa";
             //
-            // lblDevices
+            // grpControl
             //
-            lblDevices.Dock = DockStyle.Top;
-            lblDevices.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
-            lblDevices.Name = "lblDevices";
-            lblDevices.Size = new Size(644, 28);
-            lblDevices.Text = "Cihazlar";
+            grpControl.ItemLinks.Add(btnRefresh);
+            grpControl.ItemLinks.Add(btnAllOff);
+            grpControl.Name = "grpControl";
+            grpControl.Text = "Kontrol";
             //
-            // lvDevices
+            // grpReport
             //
-            lvDevices.Columns.AddRange(new ColumnHeader[] { colName, colType, colState, colValue });
-            lvDevices.Dock = DockStyle.Fill;
-            lvDevices.FullRowSelect = true;
-            lvDevices.Name = "lvDevices";
-            lvDevices.View = View.Details;
+            grpReport.ItemLinks.Add(btnExport);
+            grpReport.Name = "grpReport";
+            grpReport.Text = "Rapor";
             //
-            // columns
+            // grpAccount
             //
-            colName.Text = "Cihaz";
-            colName.Width = 240;
-            colType.Text = "Tür";
-            colType.Width = 140;
-            colState.Text = "Durum";
-            colState.Width = 100;
-            colValue.Text = "Tüketim";
-            colValue.Width = 100;
+            grpAccount.ItemLinks.Add(btnLogout);
+            grpAccount.Name = "grpAccount";
+            grpAccount.Text = "Hesap";
+            //
+            // pageView
+            //
+            pageView.Groups.AddRange(new DevExpress.XtraBars.Ribbon.RibbonPageGroup[] { grpSkins });
+            pageView.Name = "pageView";
+            pageView.Text = "Görünüm";
+            //
+            // grpSkins
+            //
+            grpSkins.ItemLinks.Add(skinGallery);
+            grpSkins.Name = "grpSkins";
+            grpSkins.Text = "Tema";
+            //
+            // statusBar
+            //
+            statusBar.ItemLinks.Add(barUser);
+            statusBar.ItemLinks.Add(barActive, true);
+            statusBar.ItemLinks.Add(barPower, true);
+            statusBar.Name = "statusBar";
+            statusBar.Ribbon = ribbon;
+            //
+            // split
+            //
+            split.Dock = DockStyle.Fill;
+            split.Name = "split";
+            split.Padding = new Padding(8);
+            split.Panel1.Controls.Add(grpRooms);
+            split.Panel1.Text = "Panel1";
+            split.Panel2.Controls.Add(grpDevices);
+            split.Panel2.Text = "Panel2";
+            split.SplitterPosition = 300;
+            //
+            // grpRooms
+            //
+            grpRooms.Controls.Add(gridRooms);
+            grpRooms.Dock = DockStyle.Fill;
+            grpRooms.Name = "grpRooms";
+            grpRooms.Text = "Odalar";
+            //
+            // gridRooms
+            //
+            gridRooms.Dock = DockStyle.Fill;
+            gridRooms.MainView = viewRooms;
+            gridRooms.Name = "gridRooms";
+            gridRooms.ViewCollection.AddRange(new DevExpress.XtraGrid.Views.Base.BaseView[] { viewRooms });
+            //
+            // viewRooms
+            //
+            viewRooms.Columns.AddRange(new DevExpress.XtraGrid.Columns.GridColumn[] { colRoomName, colFloor, colDeviceCount });
+            viewRooms.GridControl = gridRooms;
+            viewRooms.Name = "viewRooms";
+            viewRooms.OptionsBehavior.Editable = false;
+            viewRooms.OptionsSelection.EnableAppearanceFocusedCell = false;
+            viewRooms.FocusRectStyle = DevExpress.XtraGrid.Views.Grid.DrawFocusRectStyle.RowFullFocus;
+            viewRooms.OptionsView.ShowGroupPanel = false;
+            viewRooms.OptionsView.ShowIndicator = false;
+            viewRooms.OptionsView.ShowVerticalLines = DevExpress.Utils.DefaultBoolean.False;
+            viewRooms.RowHeight = 32;
+            viewRooms.FocusedRowChanged += viewRooms_FocusedRowChanged;
+            //
+            // colRoomName
+            //
+            colRoomName.Caption = "Oda";
+            colRoomName.FieldName = "RoomName";
+            colRoomName.Name = "colRoomName";
+            colRoomName.Visible = true;
+            colRoomName.VisibleIndex = 0;
+            colRoomName.Width = 130;
+            //
+            // colFloor
+            //
+            colFloor.Caption = "Kat";
+            colFloor.FieldName = "Floor";
+            colFloor.Name = "colFloor";
+            colFloor.Visible = true;
+            colFloor.VisibleIndex = 1;
+            colFloor.Width = 90;
+            //
+            // colDeviceCount
+            //
+            colDeviceCount.Caption = "Cihaz";
+            colDeviceCount.FieldName = "DeviceCount";
+            colDeviceCount.Name = "colDeviceCount";
+            colDeviceCount.Visible = true;
+            colDeviceCount.VisibleIndex = 2;
+            colDeviceCount.Width = 55;
+            //
+            // grpDevices
+            //
+            grpDevices.Controls.Add(gridDevices);
+            grpDevices.Dock = DockStyle.Fill;
+            grpDevices.Name = "grpDevices";
+            grpDevices.Text = "Cihazlar";
+            //
+            // gridDevices
+            //
+            gridDevices.Dock = DockStyle.Fill;
+            gridDevices.MainView = viewDevices;
+            gridDevices.Name = "gridDevices";
+            gridDevices.RepositoryItems.AddRange(new DevExpress.XtraEditors.Repository.RepositoryItem[] { repoToggle, repoEmpty });
+            gridDevices.ViewCollection.AddRange(new DevExpress.XtraGrid.Views.Base.BaseView[] { viewDevices });
+            //
+            // viewDevices
+            //
+            viewDevices.Columns.AddRange(new DevExpress.XtraGrid.Columns.GridColumn[] {
+                colName, colType, colRoom, colIsOn, colValue, colStatus, colPower });
+            viewDevices.GridControl = gridDevices;
+            viewDevices.Name = "viewDevices";
+            viewDevices.OptionsSelection.EnableAppearanceFocusedCell = false;
+            viewDevices.OptionsView.ShowGroupPanel = false;
+            viewDevices.OptionsView.ShowIndicator = false;
+            viewDevices.OptionsView.ShowVerticalLines = DevExpress.Utils.DefaultBoolean.False;
+            viewDevices.OptionsView.ShowFooter = true;
+            viewDevices.RowHeight = 40;
+            viewDevices.CustomRowCellEdit += viewDevices_CustomRowCellEdit;
+            viewDevices.ShowingEditor += viewDevices_ShowingEditor;
+            viewDevices.CellValueChanged += viewDevices_CellValueChanged;
+            viewDevices.RowCellStyle += viewDevices_RowCellStyle;
+            //
+            // colName
+            //
+            colName.Caption = "Cihaz";
+            colName.FieldName = "DeviceName";
+            colName.Name = "colName";
+            colName.OptionsColumn.AllowEdit = false;
+            colName.Visible = true;
+            colName.VisibleIndex = 0;
+            colName.Width = 170;
+            colName.Summary.AddRange(new DevExpress.XtraGrid.GridSummaryItem[] {
+                new DevExpress.XtraGrid.GridColumnSummaryItem(DevExpress.Data.SummaryItemType.Count, "DeviceName", "{0} cihaz") });
+            //
+            // colType
+            //
+            colType.Caption = "Tür";
+            colType.FieldName = "TypeName";
+            colType.Name = "colType";
+            colType.OptionsColumn.AllowEdit = false;
+            colType.Visible = true;
+            colType.VisibleIndex = 1;
+            colType.Width = 100;
+            //
+            // colRoom
+            //
+            colRoom.Caption = "Oda";
+            colRoom.FieldName = "RoomName";
+            colRoom.Name = "colRoom";
+            colRoom.OptionsColumn.AllowEdit = false;
+            colRoom.Visible = true;
+            colRoom.VisibleIndex = 2;
+            colRoom.Width = 100;
+            //
+            // colIsOn
+            //
+            colIsOn.Caption = "Aç / Kapat";
+            colIsOn.ColumnEdit = repoToggle;
+            colIsOn.FieldName = "IsOn";
+            colIsOn.Name = "colIsOn";
+            colIsOn.Visible = true;
+            colIsOn.VisibleIndex = 3;
+            colIsOn.Width = 100;
+            //
+            // colValue
+            //
+            colValue.Caption = "Ayar";
+            colValue.FieldName = "Value";
+            colValue.Name = "colValue";
+            colValue.Visible = true;
+            colValue.VisibleIndex = 4;
+            colValue.Width = 160;
+            //
+            // colStatus
+            //
+            colStatus.Caption = "Durum";
+            colStatus.FieldName = "StatusText";
+            colStatus.Name = "colStatus";
+            colStatus.OptionsColumn.AllowEdit = false;
+            colStatus.Visible = true;
+            colStatus.VisibleIndex = 5;
+            colStatus.Width = 130;
+            //
+            // colPower
+            //
+            colPower.Caption = "Tüketim";
+            colPower.DisplayFormat.FormatString = "0.# W";
+            colPower.DisplayFormat.FormatType = DevExpress.Utils.FormatType.Numeric;
+            colPower.FieldName = "PowerWatts";
+            colPower.Name = "colPower";
+            colPower.OptionsColumn.AllowEdit = false;
+            colPower.Visible = true;
+            colPower.VisibleIndex = 6;
+            colPower.Width = 90;
+            colPower.Summary.AddRange(new DevExpress.XtraGrid.GridSummaryItem[] {
+                new DevExpress.XtraGrid.GridColumnSummaryItem(DevExpress.Data.SummaryItemType.Sum, "PowerWatts", "{0:0.#} W") });
+            //
+            // repoToggle
+            //
+            repoToggle.Name = "repoToggle";
+            repoToggle.OffText = "Kapalı";
+            repoToggle.OnText = "Açık";
+            repoToggle.EditValueChanged += repoToggle_EditValueChanged;
+            //
+            // repoEmpty
+            //
+            repoEmpty.Name = "repoEmpty";
+            repoEmpty.ReadOnly = true;
+            repoEmpty.NullText = "—";
             //
             // MainForm
             //
             AutoScaleDimensions = new SizeF(8F, 20F);
             AutoScaleMode = AutoScaleMode.Font;
-            ClientSize = new Size(900, 550);
-            Controls.Add(splitMain);
-            Controls.Add(pnlTop);
-            MinimumSize = new Size(700, 400);
+            ClientSize = new Size(1150, 680);
+            Controls.Add(split);
+            Controls.Add(statusBar);
+            Controls.Add(ribbon);
+            MinimumSize = new Size(900, 520);
             Name = "MainForm";
+            Ribbon = ribbon;
             StartPosition = FormStartPosition.CenterScreen;
+            StatusBar = statusBar;
             Text = "Akıllı Ev Otomasyonu";
             Load += MainForm_Load;
-            pnlTop.ResumeLayout(false);
-            splitMain.Panel1.ResumeLayout(false);
-            splitMain.Panel2.ResumeLayout(false);
-            ((System.ComponentModel.ISupportInitialize)splitMain).EndInit();
-            splitMain.ResumeLayout(false);
+            ((System.ComponentModel.ISupportInitialize)ribbon).EndInit();
+            ((System.ComponentModel.ISupportInitialize)split).EndInit();
+            split.ResumeLayout(false);
+            ((System.ComponentModel.ISupportInitialize)grpRooms).EndInit();
+            grpRooms.ResumeLayout(false);
+            ((System.ComponentModel.ISupportInitialize)gridRooms).EndInit();
+            ((System.ComponentModel.ISupportInitialize)viewRooms).EndInit();
+            ((System.ComponentModel.ISupportInitialize)grpDevices).EndInit();
+            grpDevices.ResumeLayout(false);
+            ((System.ComponentModel.ISupportInitialize)gridDevices).EndInit();
+            ((System.ComponentModel.ISupportInitialize)viewDevices).EndInit();
+            ((System.ComponentModel.ISupportInitialize)repoToggle).EndInit();
+            ((System.ComponentModel.ISupportInitialize)repoEmpty).EndInit();
             ResumeLayout(false);
+            PerformLayout();
         }
 
         #endregion
 
-        private Panel pnlTop;
-        private Label lblWelcome;
-        private Button btnLogout;
-        private SplitContainer splitMain;
-        private Label lblRooms;
-        private ListBox lstRooms;
-        private ListView lvDevices;
-        private ColumnHeader colName;
-        private ColumnHeader colType;
-        private ColumnHeader colState;
-        private ColumnHeader colValue;
-        private Label lblDevices;
+        private DevExpress.XtraBars.Ribbon.RibbonControl ribbon;
+        private DevExpress.XtraBars.BarButtonItem btnRefresh;
+        private DevExpress.XtraBars.BarButtonItem btnAllOff;
+        private DevExpress.XtraBars.BarButtonItem btnExport;
+        private DevExpress.XtraBars.BarButtonItem btnLogout;
+        private DevExpress.XtraBars.SkinRibbonGalleryBarItem skinGallery;
+        private DevExpress.XtraBars.BarStaticItem barUser;
+        private DevExpress.XtraBars.BarStaticItem barActive;
+        private DevExpress.XtraBars.BarStaticItem barPower;
+        private DevExpress.XtraBars.Ribbon.RibbonPage pageHome;
+        private DevExpress.XtraBars.Ribbon.RibbonPageGroup grpControl;
+        private DevExpress.XtraBars.Ribbon.RibbonPageGroup grpReport;
+        private DevExpress.XtraBars.Ribbon.RibbonPageGroup grpAccount;
+        private DevExpress.XtraBars.Ribbon.RibbonPage pageView;
+        private DevExpress.XtraBars.Ribbon.RibbonPageGroup grpSkins;
+        private DevExpress.XtraBars.Ribbon.RibbonStatusBar statusBar;
+        private DevExpress.XtraEditors.SplitContainerControl split;
+        private DevExpress.XtraEditors.GroupControl grpRooms;
+        private DevExpress.XtraGrid.GridControl gridRooms;
+        private DevExpress.XtraGrid.Views.Grid.GridView viewRooms;
+        private DevExpress.XtraGrid.Columns.GridColumn colRoomName;
+        private DevExpress.XtraGrid.Columns.GridColumn colFloor;
+        private DevExpress.XtraGrid.Columns.GridColumn colDeviceCount;
+        private DevExpress.XtraEditors.GroupControl grpDevices;
+        private DevExpress.XtraGrid.GridControl gridDevices;
+        private DevExpress.XtraGrid.Views.Grid.GridView viewDevices;
+        private DevExpress.XtraGrid.Columns.GridColumn colName;
+        private DevExpress.XtraGrid.Columns.GridColumn colType;
+        private DevExpress.XtraGrid.Columns.GridColumn colRoom;
+        private DevExpress.XtraGrid.Columns.GridColumn colIsOn;
+        private DevExpress.XtraGrid.Columns.GridColumn colValue;
+        private DevExpress.XtraGrid.Columns.GridColumn colStatus;
+        private DevExpress.XtraGrid.Columns.GridColumn colPower;
+        private DevExpress.XtraEditors.Repository.RepositoryItemToggleSwitch repoToggle;
+        private DevExpress.XtraEditors.Repository.RepositoryItemTextEdit repoEmpty;
     }
 }

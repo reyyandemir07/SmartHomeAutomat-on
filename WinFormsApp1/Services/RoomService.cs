@@ -8,11 +8,11 @@ namespace WinFormsApp1.Services
     {
         public RoomService(Func<SmartHomeDbContext> dbFactory) : base(dbFactory) { }
 
-        /// <summary>Odaları cihazlarıyla birlikte, kata ve ada göre sıralı döndürür.</summary>
+        /// <summary>Odaları cihazlarıyla birlikte, ada göre sıralı döndürür.</summary>
         public List<Room> GetAll() => Execute(db =>
             db.Rooms.AsNoTracking()
                 .Include(r => r.Devices)
-                .OrderBy(r => r.Floor).ThenBy(r => r.RoomName)
+                .OrderBy(r => r.RoomName)
                 .ToList());
 
         public Room Add(string roomName, string floor)

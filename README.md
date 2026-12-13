@@ -6,24 +6,35 @@ Nesne Tabanlı Programlama dersi dönem projesidir.
 
 > 🚧 Proje geliştirme aşamasındadır. Yol haritası için [PLAN.md](PLAN.md) dosyasına bakın.
 
+## Ekran görüntüleri
+
+| Giriş | Ana ekran |
+|---|---|
+| ![Giriş ekranı](docs/screenshots/giris.png) | ![Ana ekran](docs/screenshots/ana-ekran-oda.png) |
+
+![Tüm cihazlar](docs/screenshots/ana-ekran-tum-cihazlar.png)
+
 ## Özellikler
 
 - Kullanıcı girişi; **Yönetici** ve **Kullanıcı** rolleri
 - Şifreler PBKDF2 (SHA-256) ile hash'lenerek saklanır
-- Oda ve cihaz yönetimi (ekle, listele, güncelle, sil)
-- Cihazları açma/kapatma; parlaklık, sıcaklık ve perde açıklığı ayarı
-- Cihaz türüne göre anlık tahmini enerji tüketimi
+- DevExpress arayüz: Ribbon menü, GridControl, tema seçimi
+- Cihazları tablodan açma/kapatma (ToggleSwitch); parlaklık, sıcaklık ve perde açıklığını kaydırıcıyla ayarlama
+- Cihaz türüne göre anlık tahmini enerji tüketimi ve toplamlar
+- "Tümünü Kapat" (kapı kilidi ve kameralar hariç)
+- Cihaz listesini Excel veya PDF olarak dışa aktarma
+- Oda, cihaz ve kullanıcı işlemleri için iş katmanı (ekle, listele, güncelle, sil)
 - İlk açılışta veritabanı ve örnek veri otomatik oluşturulur
 
-**Planlananlar:** DevExpress arayüz, senaryolar ("Evden Çıkış", "Gece Modu"), aktivite günlüğü,
-Excel/PDF dışa aktarma ve **Claude API** ile doğal dil komutları ("salonu karart, klimayı 22 yap").
+**Planlananlar:** Oda/cihaz/kullanıcı yönetim ekranları, senaryolar ("Evden Çıkış", "Gece Modu"),
+aktivite günlüğü ve **Claude API** ile doğal dil komutları ("salonu karart, klimayı 22 yap").
 
 ## Kullanılan teknolojiler
 
 | Alan | Teknoloji |
 |---|---|
 | Dil / ortam | C#, .NET 10, Visual Studio 2026 |
-| Arayüz | Windows Forms, DevExpress WinForms *(eklenecek)* |
+| Arayüz | Windows Forms, DevExpress WinForms 26.1 |
 | Veritabanı | SQLite |
 | Veri erişimi | Entity Framework Core 10 (Code First, migration) |
 | Yapay zeka | Anthropic Claude API *(eklenecek)* |
@@ -31,16 +42,18 @@ Excel/PDF dışa aktarma ve **Claude API** ile doğal dil komutları ("salonu ka
 ## Kurulum ve çalıştırma
 
 1. [.NET 10 SDK](https://dotnet.microsoft.com/download) ve Visual Studio 2026'yı (".NET masaüstü geliştirme" iş yükü) kurun.
-2. Repoyu klonlayın:
+2. **DevExpress 26.1** WinForms bileşenlerini kurun (deneme sürümü: devexpress.com/products/try,
+   "Birleşik Bileşen Yükleyici"). Yükleyici, DevExpress NuGet kaynağını ve lisans anahtarını otomatik ayarlar.
+3. Repoyu klonlayın:
    ```powershell
    git clone https://github.com/reyyandemir07/SmartHomeAutomat-on.git
    ```
-3. `SmartHomeAutomatıon.slnx` dosyasını Visual Studio ile açıp **F5** ile çalıştırın.
+4. `SmartHomeAutomatıon.slnx` dosyasını Visual Studio ile açıp **F5** ile çalıştırın.
    Komut satırından çalıştırmak için:
    ```powershell
    dotnet run --project WinFormsApp1
    ```
-4. Varsayılan giriş bilgileri: kullanıcı adı `admin`, şifre `admin123`.
+5. Varsayılan giriş bilgileri: kullanıcı adı `admin`, şifre `admin123`.
 
 Veritabanı (`smart_home.db`) uygulamanın çalıştığı klasörde ilk açılışta oluşturulur ve repoya eklenmez.
 
@@ -67,7 +80,7 @@ Forms (arayüz)  →  Services (iş mantığı)  →  Data (EF Core, Repository<
 | `Data/` | `SmartHomeDbContext`, `IRepository<T>`, `Repository<T>`, `DbSeeder` |
 | `Services/` | `ServiceBase`, `AuthService`, `RoomService`, `DeviceService`, `UserService` |
 | `Security/` | `PasswordHasher` |
-| `Forms/` | `LoginForm`, `MainForm` |
+| `Forms/` | `LoginForm` (XtraForm), `MainForm` (RibbonForm), tablo satır modelleri (`RoomRow`, `DeviceRow`) |
 
 ### Cihaz sınıf hiyerarşisi
 
