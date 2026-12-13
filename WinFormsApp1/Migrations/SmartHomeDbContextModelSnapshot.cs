@@ -38,14 +38,15 @@ namespace WinFormsApp1.Migrations
                     b.Property<int>("RoomId")
                         .HasColumnType("INTEGER");
 
-                    b.Property<int>("Value")
-                        .HasColumnType("INTEGER");
-
                     b.HasKey("Id");
 
                     b.HasIndex("RoomId");
 
-                    b.ToTable("Devices");
+                    b.ToTable("Devices", (string)null);
+
+                    b.HasDiscriminator<string>("DeviceType").HasValue("Device");
+
+                    b.UseTphMappingStrategy();
                 });
 
             modelBuilder.Entity("WinFormsApp1.Models.Room", b =>
@@ -95,6 +96,66 @@ namespace WinFormsApp1.Migrations
                         .IsUnique();
 
                     b.ToTable("Users");
+                });
+
+            modelBuilder.Entity("WinFormsApp1.Models.AdjustableDevice", b =>
+                {
+                    b.HasBaseType("WinFormsApp1.Models.Device");
+
+                    b.Property<int>("Value")
+                        .HasColumnType("INTEGER")
+                        .HasColumnName("Value");
+
+                    b.HasDiscriminator().HasValue("AdjustableDevice");
+                });
+
+            modelBuilder.Entity("WinFormsApp1.Models.Camera", b =>
+                {
+                    b.HasBaseType("WinFormsApp1.Models.Device");
+
+                    b.HasDiscriminator().HasValue("Camera");
+                });
+
+            modelBuilder.Entity("WinFormsApp1.Models.DoorLock", b =>
+                {
+                    b.HasBaseType("WinFormsApp1.Models.Device");
+
+                    b.HasDiscriminator().HasValue("DoorLock");
+                });
+
+            modelBuilder.Entity("WinFormsApp1.Models.SmartPlug", b =>
+                {
+                    b.HasBaseType("WinFormsApp1.Models.Device");
+
+                    b.HasDiscriminator().HasValue("Plug");
+                });
+
+            modelBuilder.Entity("WinFormsApp1.Models.Television", b =>
+                {
+                    b.HasBaseType("WinFormsApp1.Models.Device");
+
+                    b.HasDiscriminator().HasValue("Tv");
+                });
+
+            modelBuilder.Entity("WinFormsApp1.Models.Curtain", b =>
+                {
+                    b.HasBaseType("WinFormsApp1.Models.AdjustableDevice");
+
+                    b.HasDiscriminator().HasValue("Curtain");
+                });
+
+            modelBuilder.Entity("WinFormsApp1.Models.Light", b =>
+                {
+                    b.HasBaseType("WinFormsApp1.Models.AdjustableDevice");
+
+                    b.HasDiscriminator().HasValue("Light");
+                });
+
+            modelBuilder.Entity("WinFormsApp1.Models.Thermostat", b =>
+                {
+                    b.HasBaseType("WinFormsApp1.Models.AdjustableDevice");
+
+                    b.HasDiscriminator().HasValue("Thermostat");
                 });
 
             modelBuilder.Entity("WinFormsApp1.Models.Device", b =>

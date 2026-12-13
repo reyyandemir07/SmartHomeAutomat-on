@@ -112,7 +112,7 @@ namespace WinFormsApp1.Forms
             colType.Width = 140;
             colState.Text = "Durum";
             colState.Width = 100;
-            colValue.Text = "Değer";
+            colValue.Text = "Tüketim";
             colValue.Width = 100;
             //
             // MainForm

@@ -27,51 +27,42 @@ namespace WinFormsApp1.Data
             if (!db.Rooms.Any())
             {
                 db.Rooms.AddRange(
-                    new Room
-                    {
-                        RoomName = "Salon",
-                        Floor = "Zemin Kat",
-                        Devices =
-                        {
-                            new Device { DeviceName = "Tavan Lambası", DeviceType = DeviceType.Light, Value = 80 },
-                            new Device { DeviceName = "Klima", DeviceType = DeviceType.Thermostat, Value = 22 },
-                            new Device { DeviceName = "Televizyon", DeviceType = DeviceType.Tv },
-                            new Device { DeviceName = "Perde", DeviceType = DeviceType.Curtain, Value = 100 }
-                        }
-                    },
-                    new Room
-                    {
-                        RoomName = "Mutfak",
-                        Floor = "Zemin Kat",
-                        Devices =
-                        {
-                            new Device { DeviceName = "Mutfak Lambası", DeviceType = DeviceType.Light, Value = 100 },
-                            new Device { DeviceName = "Kahve Makinesi Prizi", DeviceType = DeviceType.Plug }
-                        }
-                    },
-                    new Room
-                    {
-                        RoomName = "Yatak Odası",
-                        Floor = "1. Kat",
-                        Devices =
-                        {
-                            new Device { DeviceName = "Gece Lambası", DeviceType = DeviceType.Light, Value = 30 },
-                            new Device { DeviceName = "Termostat", DeviceType = DeviceType.Thermostat, Value = 20 }
-                        }
-                    },
-                    new Room
-                    {
-                        RoomName = "Giriş",
-                        Floor = "Zemin Kat",
-                        Devices =
-                        {
-                            new Device { DeviceName = "Kapı Kilidi", DeviceType = DeviceType.DoorLock, IsActive = true },
-                            new Device { DeviceName = "Güvenlik Kamerası", DeviceType = DeviceType.Camera, IsActive = true }
-                        }
-                    });
+                    CreateRoom("Salon", "Zemin Kat",
+                        Make(DeviceType.Light, "Tavan Lambası", value: 80),
+                        Make(DeviceType.Thermostat, "Klima", value: 22),
+                        Make(DeviceType.Tv, "Televizyon"),
+                        Make(DeviceType.Curtain, "Perde", value: 100)),
+                    CreateRoom("Mutfak", "Zemin Kat",
+                        Make(DeviceType.Light, "Mutfak Lambası"),
+                        Make(DeviceType.Plug, "Kahve Makinesi Prizi")),
+                    CreateRoom("Yatak Odası", "1. Kat",
+                        Make(DeviceType.Light, "Gece Lambası", value: 30),
+                        Make(DeviceType.Thermostat, "Termostat", value: 20)),
+                    CreateRoom("Giriş", "Zemin Kat",
+                        Make(DeviceType.DoorLock, "Kapı Kilidi", on: true),
+                        Make(DeviceType.Camera, "Güvenlik Kamerası", on: true)));
             }
 
             db.SaveChanges();
+        }
+
+        private static Room CreateRoom(string name, string floor, params Device[] devices)
+        {
+            var room = new Room { RoomName = name, Floor = floor };
+            foreach (Device d in devices)
+                room.Devices.Add(d);
+            return room;
+        }
+
+        private static Device Make(DeviceType type, string name, int? value = null, bool on = false)
+        {
+            // Oda henüz kaydedilmediği için RoomId'yi EF ilişki üzerinden dolduracak.
+            Device device = DeviceFactory.Create(type, name, roomId: 0);
+            if (value.HasValue && device is IAdjustable adjustable)
+                adjustable.SetValue(value.Value);
+            if (on)
+                device.TurnOn();
+            return device;
         }
     }
 }

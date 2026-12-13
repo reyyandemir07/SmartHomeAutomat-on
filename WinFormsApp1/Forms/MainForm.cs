@@ -1,5 +1,3 @@
-using Microsoft.EntityFrameworkCore;
-using WinFormsApp1.Data;
 using WinFormsApp1.Models;
 using WinFormsApp1.Services;
 
@@ -7,18 +5,20 @@ namespace WinFormsApp1.Forms
 {
     /// <summary>
     /// Ana pencere. Şimdilik odaları ve cihazları salt-okunur listeler;
-    /// cihaz kontrol kartları Aşama 3'te eklenecek.
+    /// DevExpress arayüzü ve cihaz kontrolleri Aşama 4'te eklenecek.
     /// </summary>
     public partial class MainForm : Form
     {
-        private readonly Func<SmartHomeDbContext> _dbFactory;
+        private readonly RoomService _rooms;
+        private readonly DeviceService _devices;
 
         /// <summary>Kullanıcı "Çıkış Yap" dediyse true; Program giriş ekranına döner.</summary>
         public bool LoggedOut { get; private set; }
 
-        public MainForm(Func<SmartHomeDbContext> dbFactory)
+        public MainForm(RoomService rooms, DeviceService devices)
         {
-            _dbFactory = dbFactory;
+            _rooms = rooms;
+            _devices = devices;
             InitializeComponent();
         }
 
@@ -34,9 +34,14 @@ namespace WinFormsApp1.Forms
 
         private void LoadRooms()
         {
-            using var db = _dbFactory();
-            List<Room> rooms = db.Rooms.AsNoTracking().OrderBy(r => r.Floor).ThenBy(r => r.RoomName).ToList();
-            lstRooms.DataSource = rooms;
+            try
+            {
+                lstRooms.DataSource = _rooms.GetAll();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Odalar yüklenemedi:\n{ex.Message}", "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
         }
 
         private void lstRooms_SelectedIndexChanged(object? sender, EventArgs e)
@@ -45,20 +50,12 @@ namespace WinFormsApp1.Forms
             if (lstRooms.SelectedItem is not Room room)
                 return;
 
-            using var db = _dbFactory();
-            List<Device> devices = db.Devices.AsNoTracking()
-                .Where(d => d.RoomId == room.Id)
-                .OrderBy(d => d.DeviceName)
-                .ToList();
-
-            foreach (Device d in devices)
+            foreach (Device d in _devices.GetByRoom(room.Id))
             {
-                var range = d.DeviceType.ValueRange();
-                string value = range is null ? "-" : $"{d.Value} {range.Value.Unit}";
                 var item = new ListViewItem(d.DeviceName);
-                item.SubItems.Add(d.DeviceType.DisplayName());
-                item.SubItems.Add(d.IsActive ? "Açık" : "Kapalı");
-                item.SubItems.Add(value);
+                item.SubItems.Add(d.Type.DisplayName());
+                item.SubItems.Add(d.StatusText);                       // çok biçimli: her tür kendi metnini verir
+                item.SubItems.Add($"{d.EstimatedPowerWatts:0.#} W");  // çok biçimli: her tür kendi tüketimini hesaplar
                 lvDevices.Items.Add(item);
             }
         }

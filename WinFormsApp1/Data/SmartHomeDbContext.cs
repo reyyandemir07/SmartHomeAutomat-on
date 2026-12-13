@@ -30,20 +30,38 @@ namespace WinFormsApp1.Data
                 e.HasIndex(u => u.Username).IsUnique();
                 e.Property(u => u.Username).HasMaxLength(50);
                 e.Property(u => u.Role).HasConversion<string>().HasMaxLength(20);
-                e.Ignore(u => u.IsAdmin);
             });
 
             modelBuilder.Entity<Room>(e =>
             {
                 e.Property(r => r.RoomName).HasMaxLength(100);
                 e.Property(r => r.Floor).HasMaxLength(50);
+                e.HasMany(r => r.Devices)
+                 .WithOne(d => d.Room)
+                 .HasForeignKey(d => d.RoomId)
+                 .OnDelete(DeleteBehavior.Cascade);
             });
 
+            // Kalıtım hiyerarşisi tek tabloda (Table-Per-Hierarchy); "DeviceType" sütunu hangi alt sınıf olduğunu söyler.
             modelBuilder.Entity<Device>(e =>
             {
+                e.ToTable("Devices");
                 e.Property(d => d.DeviceName).HasMaxLength(100);
-                e.Property(d => d.DeviceType).HasConversion<string>().HasMaxLength(30);
+                e.Property(d => d.IsActive);
+                e.HasDiscriminator<string>("DeviceType")
+                 .HasValue<Light>(nameof(DeviceType.Light))
+                 .HasValue<Thermostat>(nameof(DeviceType.Thermostat))
+                 .HasValue<SmartPlug>(nameof(DeviceType.Plug))
+                 .HasValue<Curtain>(nameof(DeviceType.Curtain))
+                 .HasValue<Camera>(nameof(DeviceType.Camera))
+                 .HasValue<DoorLock>(nameof(DeviceType.DoorLock))
+                 .HasValue<Television>(nameof(DeviceType.Tv));
+                e.Property<string>("DeviceType").HasMaxLength(30);
             });
+
+            modelBuilder.Entity<AdjustableDevice>()
+                .Property(d => d.Value)
+                .HasColumnName("Value");
         }
     }
 }

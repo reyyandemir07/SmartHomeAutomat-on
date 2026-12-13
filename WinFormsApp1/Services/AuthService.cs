@@ -11,14 +11,9 @@ namespace WinFormsApp1.Services
         public static bool IsAdmin => CurrentUser?.IsAdmin == true;
     }
 
-    public class AuthService
+    public class AuthService : ServiceBase
     {
-        private readonly Func<SmartHomeDbContext> _dbFactory;
-
-        public AuthService(Func<SmartHomeDbContext> dbFactory)
-        {
-            _dbFactory = dbFactory;
-        }
+        public AuthService(Func<SmartHomeDbContext> dbFactory) : base(dbFactory) { }
 
         /// <summary>Bilgiler doğruysa kullanıcıyı döndürür ve oturuma kaydeder; değilse null.</summary>
         public User? Login(string username, string password)
@@ -26,9 +21,8 @@ namespace WinFormsApp1.Services
             if (string.IsNullOrWhiteSpace(username) || string.IsNullOrEmpty(password))
                 return null;
 
-            using var db = _dbFactory();
             string name = username.Trim();
-            User? user = db.Users.FirstOrDefault(u => u.Username == name);
+            User? user = Execute(db => new Repository<User>(db).Find(u => u.Username == name).FirstOrDefault());
 
             if (user is null || !PasswordHasher.Verify(password, user.PasswordHash))
                 return null;
