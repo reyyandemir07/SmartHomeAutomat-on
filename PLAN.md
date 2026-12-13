@@ -50,7 +50,7 @@ Klasörler: `Models/`, `Data/`, `Services/`, `Security/`, `Forms/`, `Migrations/
 | Sınıf ve nesne | Room, User, Scene, ActivityLog ve cihaz sınıfları |
 | Kapsülleme | Doğrulamalı property'ler (boş ad, değer aralığı), `private set`, servislerde gizli repository |
 | Soyut sınıf | `EntityBase`, `Device`, `AdjustableDevice` |
-| Kalıtım | `Light`, `Thermostat`, `Curtain` : `AdjustableDevice` : `Device`; `SmartPlug`, `Camera`, `DoorLock`, `Television` : `Device` (EF Core TPH) |
+| Kalıtım | `Light`, `Thermostat`, `Curtain` : `AdjustableDevice` : `Device`; `SmartPlug`, `Camera`, `DoorLock`, `Television` : `Device` (EF Core TPH); arayüzde `RoomManagementForm` vb. : `ManagementFormBase`, `RoomEditDialog` vb. : `EditDialogBase` |
 | Çok biçimlilik | `StatusText`, `EstimatedPowerWatts`, `TurnOn/TurnOff` her cihazda farklı (`override`) |
 | Interface | `IAdjustable`, `IRepository<T>`, `IAiClient` |
 | Generic yapılar | `Repository<T> where T : EntityBase`, `List<T>`, `Dictionary<DeviceType, Func<Device>>` (fabrika) |
@@ -87,10 +87,12 @@ Klasörler: `Models/`, `Data/`, `Services/`, `Security/`, `Forms/`, `Migrations/
 - [x] Oda ve cihaz GridControl'leri; satırda ToggleSwitch ve türe göre TrackBar
 - [x] "Tümünü Kapat" ve cihaz listesini Excel/PDF'e aktarma
 
-### Aşama 5: CRUD ekranları (servisler hazır, ekranlar yapılacak)
-- [ ] Oda ekle/düzenle/sil (GridControl + LayoutControl düzenleme formu)
-- [ ] Cihaz ekle/düzenle/sil (tür seçimi, oda seçimi, değer aralığı doğrulaması)
-- [ ] Kullanıcı yönetimi (yalnızca Yönetici): ekle, sil, rol, şifre sıfırlama
+### Aşama 5: CRUD ekranları ✅
+- [x] Ortak temel formlar: `ManagementFormBase` (liste + Ekle/Düzenle/Sil), `EditDialogBase` (LayoutControl, generic `AddField`)
+- [x] Oda ekle/düzenle/sil
+- [x] Cihaz ekle/düzenle/sil (tür, oda, türe göre değer aralığı)
+- [x] Kullanıcı yönetimi (yalnızca Yönetici): ekle, sil, rol, şifre sıfırlama
+- [x] Her kullanıcı için Şifre Değiştir; Yönetim menüsü yalnızca yöneticiye görünür
 
 ### Aşama 6: Senaryolar ve aktivite günlüğü
 - [ ] Scenes, SceneActions, ActivityLogs tabloları (migration)
