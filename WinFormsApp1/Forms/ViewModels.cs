@@ -43,6 +43,7 @@ namespace WinFormsApp1.Forms
         public string TypeName { get; private set; } = string.Empty;
         public DeviceType Type { get; private set; }
         public string RoomName { get; private set; } = string.Empty;
+        public int RoomId { get; private set; }
         public bool IsOn { get; set; }
         public int? Value { get; set; }
         public string StatusText { get; private set; } = string.Empty;
@@ -68,6 +69,7 @@ namespace WinFormsApp1.Forms
             Type = device.Type;
             TypeName = device.Type.DisplayName();
             RoomName = device.Room?.RoomName ?? RoomName;
+            RoomId = device.RoomId;
             IsOn = device.IsActive;
             StatusText = device.StatusText;
             PowerWatts = Math.Round(device.EstimatedPowerWatts, 1);
