@@ -5,6 +5,10 @@ using DevExpress.XtraEditors;
 using DevExpress.XtraEditors.Repository;
 using DevExpress.XtraGrid.Views.Base;
 using DevExpress.XtraGrid.Views.Grid;
+using WinFormsApp1.Forms.Common;
+using WinFormsApp1.Forms.Devices;
+using WinFormsApp1.Forms.Rooms;
+using WinFormsApp1.Forms.Users;
 using WinFormsApp1.Models;
 using WinFormsApp1.Services;
 
@@ -18,6 +22,7 @@ namespace WinFormsApp1.Forms
     {
         private readonly RoomService _rooms;
         private readonly DeviceService _devices;
+        private readonly UserService _users;
 
         // Her değer aralığı (min, max) için bir kaydırıcı editörü; satıra göre doğru olanı seçilir.
         private readonly Dictionary<(int Min, int Max), RepositoryItemTrackBar> _trackBars = new();
@@ -28,22 +33,29 @@ namespace WinFormsApp1.Forms
         /// <summary>Kullanıcı "Çıkış Yap" dediyse true; Program giriş ekranına döner.</summary>
         public bool LoggedOut { get; private set; }
 
-        public MainForm(RoomService rooms, DeviceService devices)
+        public MainForm(RoomService rooms, DeviceService devices, UserService users)
         {
             _rooms = rooms;
             _devices = devices;
+            _users = users;
             InitializeComponent();
             SetIcons();
         }
 
         private void MainForm_Load(object? sender, EventArgs e)
         {
+            ApplyRole();
+            LoadRooms();
+        }
+
+        /// <summary>Kullanıcı bilgisini yazar; yönetim düğmelerini yalnızca yöneticiye gösterir.</summary>
+        private void ApplyRole()
+        {
             User? user = Session.CurrentUser;
             barUser.Caption = user is null
                 ? "Oturum yok"
                 : $"{user.Username} ({(user.IsAdmin ? "Yönetici" : "Kullanıcı")})";
-
-            LoadRooms();
+            grpAdmin.Visible = Session.IsAdmin;
         }
 
         #region Veri yükleme
@@ -269,6 +281,35 @@ namespace WinFormsApp1.Forms
             }
         }
 
+        private void btnRooms_ItemClick(object? sender, ItemClickEventArgs e) =>
+            OpenManagement(new RoomManagementForm(_rooms));
+
+        private void btnDevices_ItemClick(object? sender, ItemClickEventArgs e) =>
+            OpenManagement(new DeviceManagementForm(_devices, _rooms));
+
+        private void btnUsers_ItemClick(object? sender, ItemClickEventArgs e)
+        {
+            OpenManagement(new UserManagementForm(_users));
+            ApplyRole(); // yönetici kendi rolünü değiştirmiş olabilir
+        }
+
+        /// <summary>Bir yönetim ekranını açar; kapanınca değişiklik olduysa ana ekranı yeniler.</summary>
+        private void OpenManagement(ManagementFormBase form)
+        {
+            using (form)
+            {
+                form.ShowDialog(this);
+                if (form.DataChanged)
+                    LoadRooms();
+            }
+        }
+
+        private void btnChangePassword_ItemClick(object? sender, ItemClickEventArgs e)
+        {
+            using var dialog = new ChangePasswordDialog(_users);
+            dialog.ShowDialog(this);
+        }
+
         private void btnLogout_ItemClick(object? sender, ItemClickEventArgs e)
         {
             LoggedOut = true;
@@ -283,6 +324,10 @@ namespace WinFormsApp1.Forms
             SetSvg(btnAllOff, "svgimages/icon%20builder/actions_removecircled.svg");
             SetSvg(btnExport, "svgimages/export/exporttoxlsx.svg");
             SetSvg(btnLogout, "svgimages/xaf/action_exit.svg");
+            SetSvg(btnRooms, "svgimages/icon%20builder/actions_home.svg");
+            SetSvg(btnDevices, "svgimages/icon%20builder/electronics_tv.svg");
+            SetSvg(btnUsers, "svgimages/outlook%20inspired/employees.svg");
+            SetSvg(btnChangePassword, "svgimages/icon%20builder/security_key.svg");
         }
 
         private static void SetSvg(BarItem item, string path)

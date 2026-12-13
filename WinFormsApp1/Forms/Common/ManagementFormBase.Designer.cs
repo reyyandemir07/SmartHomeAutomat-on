@@ -93,6 +93,9 @@ namespace WinFormsApp1.Forms.Common
             view.OptionsBehavior.Editable = false;
             view.OptionsFind.AlwaysVisible = true;
             view.OptionsFind.FindNullPrompt = "Ara...";
+            view.OptionsFind.FindMode = DevExpress.XtraEditors.FindMode.Always;
+            view.OptionsFind.ShowFindButton = false;
+            view.OptionsFind.ShowClearButton = false;
             view.OptionsSelection.EnableAppearanceFocusedCell = false;
             view.FocusRectStyle = DevExpress.XtraGrid.Views.Grid.DrawFocusRectStyle.RowFullFocus;
             view.OptionsView.ShowGroupPanel = false;

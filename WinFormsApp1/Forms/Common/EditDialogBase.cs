@@ -11,8 +11,8 @@ namespace WinFormsApp1.Forms.Common
     /// </summary>
     public partial class EditDialogBase : XtraForm
     {
-        private const int FieldHeight = 62;
-        private const int ChromeHeight = 120;
+        private const int FieldHeight = 74;
+        private const int ChromeHeight = 96;
 
         private int _fieldCount;
 

@@ -33,6 +33,7 @@ namespace WinFormsApp1
             var auth = new AuthService(dbFactory);
             var rooms = new RoomService(dbFactory);
             var devices = new DeviceService(dbFactory);
+            var users = new UserService(dbFactory);
 
             // Kullanıcı "Çıkış Yap" dedikçe giriş ekranına dön.
             while (true)
@@ -43,7 +44,7 @@ namespace WinFormsApp1
                         return;
                 }
 
-                using var main = new MainForm(rooms, devices);
+                using var main = new MainForm(rooms, devices, users);
                 Application.Run(main);
 
                 if (!main.LoggedOut)

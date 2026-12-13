@@ -41,8 +41,8 @@ namespace WinFormsApp1.Forms.Devices
             _lkpRoom.Properties.ValueMember = nameof(Room.Id);
             _lkpRoom.Properties.NullText = "Oda seçin";
             _lkpRoom.Properties.ShowHeader = false;
-            _lkpRoom.Properties.PopulateColumns();
-            _lkpRoom.Properties.Columns[nameof(Room.Id)].Visible = false;
+            _lkpRoom.Properties.Columns.Add(new LookUpColumnInfo(nameof(Room.RoomName), "Oda"));
+            _lkpRoom.Properties.Columns.Add(new LookUpColumnInfo(nameof(Room.Floor), "Kat"));
 
             _spnValue = AddField("Başlangıç değeri", new SpinEdit());
             _spnValue.Properties.IsFloatValue = false;

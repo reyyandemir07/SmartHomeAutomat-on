@@ -26,8 +26,13 @@ namespace WinFormsApp1.Forms
             barUser = new DevExpress.XtraBars.BarStaticItem();
             barActive = new DevExpress.XtraBars.BarStaticItem();
             barPower = new DevExpress.XtraBars.BarStaticItem();
+            btnRooms = new DevExpress.XtraBars.BarButtonItem();
+            btnDevices = new DevExpress.XtraBars.BarButtonItem();
+            btnUsers = new DevExpress.XtraBars.BarButtonItem();
+            btnChangePassword = new DevExpress.XtraBars.BarButtonItem();
             pageHome = new DevExpress.XtraBars.Ribbon.RibbonPage();
             grpControl = new DevExpress.XtraBars.Ribbon.RibbonPageGroup();
+            grpAdmin = new DevExpress.XtraBars.Ribbon.RibbonPageGroup();
             grpReport = new DevExpress.XtraBars.Ribbon.RibbonPageGroup();
             grpAccount = new DevExpress.XtraBars.Ribbon.RibbonPageGroup();
             pageView = new DevExpress.XtraBars.Ribbon.RibbonPage();
@@ -71,9 +76,10 @@ namespace WinFormsApp1.Forms
             //
             ribbon.ExpandCollapseItem.Id = 0;
             ribbon.Items.AddRange(new DevExpress.XtraBars.BarItem[] {
-                ribbon.ExpandCollapseItem, btnRefresh, btnAllOff, btnExport, btnLogout, skinGallery, barUser, barActive, barPower });
+                ribbon.ExpandCollapseItem, btnRefresh, btnAllOff, btnExport, btnLogout, skinGallery, barUser, barActive, barPower,
+                btnRooms, btnDevices, btnUsers, btnChangePassword });
             ribbon.Location = new Point(0, 0);
-            ribbon.MaxItemId = 9;
+            ribbon.MaxItemId = 13;
             ribbon.Name = "ribbon";
             ribbon.Pages.AddRange(new DevExpress.XtraBars.Ribbon.RibbonPage[] { pageHome, pageView });
             ribbon.RibbonStyle = DevExpress.XtraBars.Ribbon.RibbonControlStyle.Office2019;
@@ -126,9 +132,37 @@ namespace WinFormsApp1.Forms
             barPower.Id = 8;
             barPower.Name = "barPower";
             //
+            // btnRooms
+            //
+            btnRooms.Caption = "Odalar";
+            btnRooms.Id = 9;
+            btnRooms.Name = "btnRooms";
+            btnRooms.ItemClick += btnRooms_ItemClick;
+            //
+            // btnDevices
+            //
+            btnDevices.Caption = "Cihazlar";
+            btnDevices.Id = 10;
+            btnDevices.Name = "btnDevices";
+            btnDevices.ItemClick += btnDevices_ItemClick;
+            //
+            // btnUsers
+            //
+            btnUsers.Caption = "Kullanıcılar";
+            btnUsers.Id = 11;
+            btnUsers.Name = "btnUsers";
+            btnUsers.ItemClick += btnUsers_ItemClick;
+            //
+            // btnChangePassword
+            //
+            btnChangePassword.Caption = "Şifre Değiştir";
+            btnChangePassword.Id = 12;
+            btnChangePassword.Name = "btnChangePassword";
+            btnChangePassword.ItemClick += btnChangePassword_ItemClick;
+            //
             // pageHome
             //
-            pageHome.Groups.AddRange(new DevExpress.XtraBars.Ribbon.RibbonPageGroup[] { grpControl, grpReport, grpAccount });
+            pageHome.Groups.AddRange(new DevExpress.XtraBars.Ribbon.RibbonPageGroup[] { grpControl, grpAdmin, grpReport, grpAccount });
             pageHome.Name = "pageHome";
             pageHome.Text = "Ana Sayfa";
             //
@@ -139,6 +173,14 @@ namespace WinFormsApp1.Forms
             grpControl.Name = "grpControl";
             grpControl.Text = "Kontrol";
             //
+            // grpAdmin
+            //
+            grpAdmin.ItemLinks.Add(btnRooms);
+            grpAdmin.ItemLinks.Add(btnDevices);
+            grpAdmin.ItemLinks.Add(btnUsers);
+            grpAdmin.Name = "grpAdmin";
+            grpAdmin.Text = "Yönetim";
+            //
             // grpReport
             //
             grpReport.ItemLinks.Add(btnExport);
@@ -147,6 +189,7 @@ namespace WinFormsApp1.Forms
             //
             // grpAccount
             //
+            grpAccount.ItemLinks.Add(btnChangePassword);
             grpAccount.ItemLinks.Add(btnLogout);
             grpAccount.Name = "grpAccount";
             grpAccount.Text = "Hesap";
@@ -402,6 +445,11 @@ namespace WinFormsApp1.Forms
         private DevExpress.XtraBars.BarStaticItem barPower;
         private DevExpress.XtraBars.Ribbon.RibbonPage pageHome;
         private DevExpress.XtraBars.Ribbon.RibbonPageGroup grpControl;
+        private DevExpress.XtraBars.Ribbon.RibbonPageGroup grpAdmin;
+        private DevExpress.XtraBars.BarButtonItem btnRooms;
+        private DevExpress.XtraBars.BarButtonItem btnDevices;
+        private DevExpress.XtraBars.BarButtonItem btnUsers;
+        private DevExpress.XtraBars.BarButtonItem btnChangePassword;
         private DevExpress.XtraBars.Ribbon.RibbonPageGroup grpReport;
         private DevExpress.XtraBars.Ribbon.RibbonPageGroup grpAccount;
         private DevExpress.XtraBars.Ribbon.RibbonPage pageView;
