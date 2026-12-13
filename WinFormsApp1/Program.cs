@@ -1,0 +1,49 @@
+using WinFormsApp1.Data;
+using WinFormsApp1.Forms;
+using WinFormsApp1.Services;
+
+namespace WinFormsApp1
+{
+    internal static class Program
+    {
+        [STAThread]
+        static void Main()
+        {
+            ApplicationConfiguration.Initialize();
+
+            Func<SmartHomeDbContext> dbFactory = () => new SmartHomeDbContext();
+
+            try
+            {
+                using var db = dbFactory();
+                DbSeeder.Initialize(db);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Veritabanı hazırlanamadı:\n{ex.Message}", "Hata",
+                    MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return;
+            }
+
+            var auth = new AuthService(dbFactory);
+
+            // Kullanıcı "Çıkış Yap" dedikçe giriş ekranına dön.
+            while (true)
+            {
+                using (var login = new LoginForm(auth))
+                {
+                    if (login.ShowDialog() != DialogResult.OK)
+                        return;
+                }
+
+                using var main = new MainForm(dbFactory);
+                Application.Run(main);
+
+                if (!main.LoggedOut)
+                    return;
+
+                auth.Logout();
+            }
+        }
+    }
+}

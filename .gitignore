@@ -1,0 +1,17 @@
+# Derleme çıktıları
+[Bb]in/
+[Oo]bj/
+
+# Visual Studio
+.vs/
+*.user
+*.suo
+
+# Yerel veritabanı (uygulama ilk açılışta kendisi oluşturur)
+*.db
+*.db-shm
+*.db-wal
+
+# Rider / VS Code
+.idea/
+.vscode/

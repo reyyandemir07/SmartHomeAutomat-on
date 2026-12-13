@@ -1,0 +1,7 @@
+<Solution>
+  <Folder Name="/Solution Items/">
+    <File Path="PLAN.md" />
+    <File Path=".gitignore" />
+  </Folder>
+  <Project Path="WinFormsApp1/WinFormsApp1.csproj" />
+</Solution>
