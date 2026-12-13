@@ -11,6 +11,11 @@ namespace WinFormsApp1
         {
             ApplicationConfiguration.Initialize();
 
+            // DevExpress görünümü: modern tema ve tüm formlarda tutarlı yazı tipi.
+            DevExpress.Skins.SkinManager.EnableFormSkins();
+            DevExpress.LookAndFeel.UserLookAndFeel.Default.SetSkinStyle(DevExpress.LookAndFeel.SkinStyle.WXI);
+            DevExpress.XtraEditors.WindowsFormsSettings.DefaultFont = new Font("Segoe UI", 9.75F);
+
             Func<SmartHomeDbContext> dbFactory = () => new SmartHomeDbContext();
 
             try

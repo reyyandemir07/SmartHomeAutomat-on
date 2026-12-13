@@ -1,9 +1,12 @@
+using DevExpress.XtraEditors;
 using WinFormsApp1.Services;
 
 namespace WinFormsApp1.Forms
 {
-    public partial class LoginForm : Form
+    public partial class LoginForm : XtraForm
     {
+        private const int MaxFailedAttempts = 5;
+
         private readonly AuthService _auth;
         private int _failedAttempts;
 
@@ -23,21 +26,30 @@ namespace WinFormsApp1.Forms
                 return;
             }
 
-            if (_auth.Login(txtUsername.Text, txtPassword.Text) is not null)
+            try
             {
-                DialogResult = DialogResult.OK;
-                Close();
+                if (_auth.Login(txtUsername.Text, txtPassword.Text) is not null)
+                {
+                    DialogResult = DialogResult.OK;
+                    Close();
+                    return;
+                }
+            }
+            catch (Exception ex)
+            {
+                XtraMessageBox.Show($"Giriş sırasında bir hata oluştu:\n{ex.Message}", "Hata",
+                    MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;
             }
 
             _failedAttempts++;
-            lblError.Text = "Kullanıcı adı veya şifre hatalı.";
-            txtPassword.Clear();
+            lblError.Text = $"Kullanıcı adı veya şifre hatalı. (Kalan deneme: {MaxFailedAttempts - _failedAttempts})";
+            txtPassword.EditValue = null;
             txtPassword.Focus();
 
-            if (_failedAttempts >= 5)
+            if (_failedAttempts >= MaxFailedAttempts)
             {
-                MessageBox.Show("Çok fazla hatalı deneme yapıldı. Uygulama kapatılıyor.",
+                XtraMessageBox.Show("Çok fazla hatalı deneme yapıldı. Uygulama kapatılıyor.",
                     "Giriş", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 DialogResult = DialogResult.Cancel;
                 Close();
@@ -46,7 +58,7 @@ namespace WinFormsApp1.Forms
 
         private void chkShowPassword_CheckedChanged(object? sender, EventArgs e)
         {
-            txtPassword.UseSystemPasswordChar = !chkShowPassword.Checked;
+            txtPassword.Properties.UseSystemPasswordChar = !chkShowPassword.Checked;
         }
     }
 }

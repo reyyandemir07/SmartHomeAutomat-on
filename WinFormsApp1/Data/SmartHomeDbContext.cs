@@ -5,7 +5,7 @@ namespace WinFormsApp1.Data
 {
     public class SmartHomeDbContext : DbContext
     {
-        public static string DatabasePath => Path.Combine(AppContext.BaseDirectory, "smart_home.db");
+        public static string DatabasePath => System.IO.Path.Combine(AppContext.BaseDirectory, "smart_home.db");
 
         public DbSet<User> Users => Set<User>();
         public DbSet<Room> Rooms => Set<Room>();
