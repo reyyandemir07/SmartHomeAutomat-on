@@ -80,13 +80,14 @@ Klasörler: `Models/`, `Data/`, `Services/`, `Security/`, `Forms/`, `Migrations/
 - [x] Servis katmanı: DeviceService, RoomService, UserService; `ValidationException`
 - [x] README
 
-### Aşama 4: DevExpress arayüz *(DevExpress kurulumu gerekli)*
-- [ ] DevExpress paketleri ve lisans, XtraForm'a geçiş
-- [ ] Giriş ekranı DevExpress kontrolleriyle
-- [ ] Ana ekran: Ribbon menü, solda oda listesi, sağda cihaz kartları (TileControl) veya GridControl
-- [ ] Cihaz kartında Aç/Kapat (ToggleSwitch) ve değer kaydırıcısı (TrackBarControl)
+### Aşama 4: DevExpress arayüz ✅
+- [x] DevExpress 26.1 paketleri (`DevExpress.Win.Design`), WXI teması
+- [x] Giriş ekranı: XtraForm, TextEdit, CheckEdit, SimpleButton
+- [x] Ana ekran: RibbonForm, Ribbon menü, durum çubuğu, tema galerisi
+- [x] Oda ve cihaz GridControl'leri; satırda ToggleSwitch ve türe göre TrackBar
+- [x] "Tümünü Kapat" ve cihaz listesini Excel/PDF'e aktarma
 
-### Aşama 5: CRUD ekranları
+### Aşama 5: CRUD ekranları (servisler hazır, ekranlar yapılacak)
 - [ ] Oda ekle/düzenle/sil (GridControl + LayoutControl düzenleme formu)
 - [ ] Cihaz ekle/düzenle/sil (tür seçimi, oda seçimi, değer aralığı doğrulaması)
 - [ ] Kullanıcı yönetimi (yalnızca Yönetici): ekle, sil, rol, şifre sıfırlama
