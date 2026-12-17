@@ -42,13 +42,51 @@ namespace WinFormsApp1.Forms.Common
         /// <summary>Düzenle/Sil düğmeleri bu kayıt için kullanılabilir mi?</summary>
         protected virtual bool CanModify(object row) => true;
 
+        /// <summary>false ise Ekle/Düzenle/Sil gizlenir (ör. yönetici olmayan kullanıcı yalnızca görüntüler).</summary>
+        protected virtual bool AllowEditing => true;
+
         #endregion
+
+        private readonly List<(SimpleButton Button, bool NeedsRow)> _extraButtons = new();
+
+        /// <summary>
+        /// Araç çubuğuna ek bir düğme ekler (ör. "Çalıştır"). İşlem yine ortak hata yönetiminden geçer;
+        /// <paramref name="action"/> true dönerse tablo yenilenir.
+        /// </summary>
+        protected SimpleButton AddToolbarButton(string text, Func<object?, bool> action, bool needsRow = true)
+        {
+            var button = new SimpleButton { Text = text, Size = btnAdd.Size };
+            button.Click += (_, _) =>
+            {
+                object? row = view.GetFocusedRow();
+                if (needsRow && row is null)
+                    return;
+                Run(() => action(row));
+            };
+            pnlButtons.Controls.Add(button);
+            _extraButtons.Add((button, needsRow));
+            return button;
+        }
+
+        /// <summary>Görünen düğmeleri soldan sağa dizer.</summary>
+        private void ArrangeButtons()
+        {
+            btnAdd.Visible = btnEdit.Visible = btnDelete.Visible = AllowEditing;
+            int x = btnAdd.Left;
+            foreach (SimpleButton b in new[] { btnAdd, btnEdit, btnDelete }.Where(b => b.Visible)
+                         .Concat(_extraButtons.Select(e => e.Button)))
+            {
+                b.Location = new Point(x, btnAdd.Top);
+                x += b.Width + 8;
+            }
+        }
 
         private void ManagementFormBase_Load(object? sender, EventArgs e)
         {
             if (DesignMode)
                 return;
 
+            ArrangeButtons();
             RefreshRows();
             view.PopulateColumns();
             ConfigureColumns(view);
@@ -104,12 +142,16 @@ namespace WinFormsApp1.Forms.Common
             bool canModify = row is not null && CanModify(row);
             btnEdit.Enabled = canModify;
             btnDelete.Enabled = canModify;
+            foreach (var (button, needsRow) in _extraButtons)
+                button.Enabled = !needsRow || row is not null;
         }
 
         private void btnAdd_Click(object? sender, EventArgs e) => Run(AddItem);
 
         private void btnEdit_Click(object? sender, EventArgs e)
         {
+            if (!AllowEditing)
+                return;
             if (view.GetFocusedRow() is { } row && CanModify(row))
                 Run(() => EditItem(row));
         }
