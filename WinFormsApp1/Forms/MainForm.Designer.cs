@@ -17,6 +17,7 @@ namespace WinFormsApp1.Forms
 
         private void InitializeComponent()
         {
+            components = new System.ComponentModel.Container();
             ribbon = new DevExpress.XtraBars.Ribbon.RibbonControl();
             btnRefresh = new DevExpress.XtraBars.BarButtonItem();
             btnAllOff = new DevExpress.XtraBars.BarButtonItem();
@@ -32,11 +33,16 @@ namespace WinFormsApp1.Forms
             btnChangePassword = new DevExpress.XtraBars.BarButtonItem();
             btnAssistant = new DevExpress.XtraBars.BarButtonItem();
             btnAdvice = new DevExpress.XtraBars.BarButtonItem();
+            btnScenes = new DevExpress.XtraBars.BarButtonItem();
+            btnRunScene = new DevExpress.XtraBars.BarButtonItem();
+            btnLog = new DevExpress.XtraBars.BarButtonItem();
+            popupScenes = new DevExpress.XtraBars.PopupMenu(components);
             pageHome = new DevExpress.XtraBars.Ribbon.RibbonPage();
             grpControl = new DevExpress.XtraBars.Ribbon.RibbonPageGroup();
             grpAdmin = new DevExpress.XtraBars.Ribbon.RibbonPageGroup();
             grpReport = new DevExpress.XtraBars.Ribbon.RibbonPageGroup();
             grpAi = new DevExpress.XtraBars.Ribbon.RibbonPageGroup();
+            grpScenes = new DevExpress.XtraBars.Ribbon.RibbonPageGroup();
             grpAccount = new DevExpress.XtraBars.Ribbon.RibbonPageGroup();
             pageView = new DevExpress.XtraBars.Ribbon.RibbonPage();
             grpSkins = new DevExpress.XtraBars.Ribbon.RibbonPageGroup();
@@ -80,9 +86,9 @@ namespace WinFormsApp1.Forms
             ribbon.ExpandCollapseItem.Id = 0;
             ribbon.Items.AddRange(new DevExpress.XtraBars.BarItem[] {
                 ribbon.ExpandCollapseItem, btnRefresh, btnAllOff, btnExport, btnLogout, skinGallery, barUser, barActive, barPower,
-                btnRooms, btnDevices, btnUsers, btnChangePassword, btnAssistant, btnAdvice });
+                btnRooms, btnDevices, btnUsers, btnChangePassword, btnAssistant, btnAdvice, btnScenes, btnRunScene, btnLog });
             ribbon.Location = new Point(0, 0);
-            ribbon.MaxItemId = 15;
+            ribbon.MaxItemId = 18;
             ribbon.Name = "ribbon";
             ribbon.Pages.AddRange(new DevExpress.XtraBars.Ribbon.RibbonPage[] { pageHome, pageView });
             ribbon.RibbonStyle = DevExpress.XtraBars.Ribbon.RibbonControlStyle.Office2019;
@@ -178,9 +184,38 @@ namespace WinFormsApp1.Forms
             btnAdvice.Name = "btnAdvice";
             btnAdvice.ItemClick += btnAdvice_ItemClick;
             //
+            // btnScenes
+            //
+            btnScenes.Caption = "Senaryolar";
+            btnScenes.Id = 15;
+            btnScenes.Name = "btnScenes";
+            btnScenes.ItemClick += btnScenes_ItemClick;
+            //
+            // btnRunScene
+            //
+            btnRunScene.ActAsDropDown = true;
+            btnRunScene.ButtonStyle = DevExpress.XtraBars.BarButtonStyle.DropDown;
+            btnRunScene.Caption = "Senaryo Çalıştır";
+            btnRunScene.DropDownControl = popupScenes;
+            btnRunScene.Id = 16;
+            btnRunScene.Name = "btnRunScene";
+            //
+            // popupScenes
+            //
+            popupScenes.Name = "popupScenes";
+            popupScenes.Ribbon = ribbon;
+            popupScenes.BeforePopup += popupScenes_BeforePopup;
+            //
+            // btnLog
+            //
+            btnLog.Caption = "Günlük";
+            btnLog.Id = 17;
+            btnLog.Name = "btnLog";
+            btnLog.ItemClick += btnLog_ItemClick;
+            //
             // pageHome
             //
-            pageHome.Groups.AddRange(new DevExpress.XtraBars.Ribbon.RibbonPageGroup[] { grpControl, grpAi, grpAdmin, grpReport, grpAccount });
+            pageHome.Groups.AddRange(new DevExpress.XtraBars.Ribbon.RibbonPageGroup[] { grpControl, grpScenes, grpAi, grpAdmin, grpReport, grpAccount });
             pageHome.Name = "pageHome";
             pageHome.Text = "Ana Sayfa";
             //
@@ -190,6 +225,13 @@ namespace WinFormsApp1.Forms
             grpControl.ItemLinks.Add(btnAllOff);
             grpControl.Name = "grpControl";
             grpControl.Text = "Kontrol";
+            //
+            // grpScenes
+            //
+            grpScenes.ItemLinks.Add(btnRunScene);
+            grpScenes.ItemLinks.Add(btnScenes);
+            grpScenes.Name = "grpScenes";
+            grpScenes.Text = "Senaryolar";
             //
             // grpAi
             //
@@ -209,6 +251,7 @@ namespace WinFormsApp1.Forms
             // grpReport
             //
             grpReport.ItemLinks.Add(btnExport);
+            grpReport.ItemLinks.Add(btnLog);
             grpReport.Name = "grpReport";
             grpReport.Text = "Rapor";
             //
@@ -478,6 +521,11 @@ namespace WinFormsApp1.Forms
         private DevExpress.XtraBars.BarButtonItem btnAssistant;
         private DevExpress.XtraBars.BarButtonItem btnAdvice;
         private DevExpress.XtraBars.Ribbon.RibbonPageGroup grpAi;
+        private DevExpress.XtraBars.Ribbon.RibbonPageGroup grpScenes;
+        private DevExpress.XtraBars.BarButtonItem btnScenes;
+        private DevExpress.XtraBars.BarButtonItem btnRunScene;
+        private DevExpress.XtraBars.BarButtonItem btnLog;
+        private DevExpress.XtraBars.PopupMenu popupScenes;
         private DevExpress.XtraBars.Ribbon.RibbonPageGroup grpReport;
         private DevExpress.XtraBars.Ribbon.RibbonPageGroup grpAccount;
         private DevExpress.XtraBars.Ribbon.RibbonPage pageView;

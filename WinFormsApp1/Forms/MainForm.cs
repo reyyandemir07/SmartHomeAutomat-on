@@ -9,6 +9,7 @@ using WinFormsApp1.Ai;
 using WinFormsApp1.Forms.Common;
 using WinFormsApp1.Forms.Devices;
 using WinFormsApp1.Forms.Rooms;
+using WinFormsApp1.Forms.Scenes;
 using WinFormsApp1.Forms.Users;
 using WinFormsApp1.Models;
 using WinFormsApp1.Services;
@@ -319,6 +320,64 @@ namespace WinFormsApp1.Forms
             dialog.ShowDialog(this);
         }
 
+        private void btnScenes_ItemClick(object? sender, ItemClickEventArgs e) =>
+            OpenManagement(new SceneManagementForm(_scenes, _devices));
+
+        /// <summary>Açılır menüyü her açılışta güncel senaryolarla doldurur.</summary>
+        private void popupScenes_BeforePopup(object? sender, System.ComponentModel.CancelEventArgs e)
+        {
+            popupScenes.ItemLinks.Clear();
+            List<Scene> scenes;
+            try
+            {
+                scenes = _scenes.GetAll();
+            }
+            catch (Exception ex)
+            {
+                ShowError("Senaryolar yüklenemedi", ex);
+                e.Cancel = true;
+                return;
+            }
+
+            if (scenes.Count == 0)
+            {
+                popupScenes.ItemLinks.Add(new BarStaticItem { Caption = "Henüz senaryo yok" });
+                return;
+            }
+
+            foreach (Scene scene in scenes)
+            {
+                var item = new BarButtonItem(ribbon.Manager, scene.Name) { Tag = scene.Id, Hint = scene.Description };
+                item.ItemClick += (_, args) => RunScene((int)args.Item.Tag);
+                popupScenes.ItemLinks.Add(item);
+            }
+        }
+
+        private void RunScene(int sceneId)
+        {
+            try
+            {
+                SceneRunResult result = _scenes.Run(sceneId);
+                LoadRooms();
+                XtraMessageBox.Show(this, SceneMessages.Summary(result), "Senaryo çalıştırıldı", MessageBoxButtons.OK,
+                    result.Failed.Count == 0 ? MessageBoxIcon.Information : MessageBoxIcon.Warning);
+            }
+            catch (ValidationException ex)
+            {
+                XtraMessageBox.Show(this, ex.Message, "Uyarı", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            }
+            catch (Exception ex)
+            {
+                ShowError("Senaryo çalıştırılamadı", ex);
+            }
+        }
+
+        private void btnLog_ItemClick(object? sender, ItemClickEventArgs e)
+        {
+            using var form = new ActivityLogForm(_activity);
+            form.ShowDialog(this);
+        }
+
         private void btnAssistant_ItemClick(object? sender, ItemClickEventArgs e) => ShowAssistant();
 
         private async void btnAdvice_ItemClick(object? sender, ItemClickEventArgs e)
@@ -363,6 +422,9 @@ namespace WinFormsApp1.Forms
             SetSvg(btnChangePassword, "svgimages/icon%20builder/security_key.svg");
             SetSvg(btnAssistant, "svgimages/icon%20builder/actions_comment.svg");
             SetSvg(btnAdvice, "svgimages/icon%20builder/business_idea.svg");
+            SetSvg(btnRunScene, "svgimages/xaf/action_debug_start.svg");
+            SetSvg(btnScenes, "svgimages/icon%20builder/actions_list.svg");
+            SetSvg(btnLog, "svgimages/icon%20builder/actions_clock.svg");
         }
 
         private static void SetSvg(BarItem item, string path)
