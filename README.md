@@ -169,6 +169,12 @@ sınıf olduğunu belirtir.
 (oda, senaryo veya cihaz silinince bağlı kayıtlar da silinir). Günlük kayıtları işlemle aynı
 `SaveChanges` içinde yazılır.
 
+## Belgeler
+
+- [PLAN.md](PLAN.md): föy kurallarına uyum, mimari ve aşamalar
+- [docs/rapor-taslagi.md](docs/rapor-taslagi.md): yazılı rapor taslağı (ER şeması, sınıf diyagramı)
+- [docs/demo-senaryosu.md](docs/demo-senaryosu.md): canlı demo adımları
+
 ## Yapay zeka kullanımı hakkında
 
 Bu projenin geliştirilmesinde kod yardımı için yapay zeka aracı (Claude Code) kullanılmıştır;

@@ -109,9 +109,10 @@ Klasörler: `Models/`, `Data/`, `Services/`, `Security/`, `Forms/`, `Migrations/
 
 ### Aşama 8: Teslim
 - [ ] Hata yönetimi gözden geçirme, son testler
-- [ ] README'ye ekran görüntüleri
-- [ ] Yazılı rapor (kapak, özet, teknolojiler, ER şeması, sınıf yapısı, ekran görüntüleri, zorluklar, sonuç)
-- [ ] Sunum/demo senaryosu
+- [x] README'ye ekran görüntüleri
+- [ ] Yazılı rapor (kapak, özet, teknolojiler, ER şeması, sınıf yapısı, ekran görüntüleri, zorluklar, sonuç);
+      taslak: [docs/rapor-taslagi.md](docs/rapor-taslagi.md), öğrenci tarafından tamamlanacak
+- [x] Sunum/demo senaryosu: [docs/demo-senaryosu.md](docs/demo-senaryosu.md)
 - [ ] Repo herkese açık veya hocaya erişim verilmiş olmalı
 
 ## 7. Notlar
