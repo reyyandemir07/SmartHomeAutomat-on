@@ -34,6 +34,7 @@ namespace WinFormsApp1.Services
 
                 var repo = new Repository<Device>(db);
                 repo.Add(device);
+                Log(db, ActivityCategory.Management, $"Cihaz eklendi: {device.DeviceName} ({device.Type.DisplayName()})");
                 repo.SaveChanges();
                 return device;
             });
@@ -52,6 +53,7 @@ namespace WinFormsApp1.Services
                 Device device = repo.GetById(deviceId) ?? throw new ValidationException("Cihaz bulunamadı.");
                 device.DeviceName = name;
                 device.RoomId = roomId;
+                Log(db, ActivityCategory.Management, $"Cihaz güncellendi: {device.DeviceName}");
                 repo.SaveChanges();
             });
         }
@@ -64,6 +66,7 @@ namespace WinFormsApp1.Services
                 var repo = new Repository<Device>(db);
                 Device device = repo.GetById(deviceId) ?? throw new ValidationException("Cihaz bulunamadı.");
                 repo.Delete(device);
+                Log(db, ActivityCategory.Management, $"Cihaz silindi: {device.DeviceName}");
                 repo.SaveChanges();
             });
         }
@@ -91,6 +94,7 @@ namespace WinFormsApp1.Services
             var repo = new Repository<Device>(db);
             Device device = repo.GetById(deviceId) ?? throw new ValidationException("Cihaz bulunamadı.");
             change(device);
+            Log(db, ActivityCategory.Device, $"{device.DeviceName} → {device.StatusText}");
             repo.SaveChanges();
             return device;
         });

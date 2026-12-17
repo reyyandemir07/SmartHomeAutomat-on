@@ -34,9 +34,11 @@ namespace WinFormsApp1.Ai
         private AnthropicClient? _client;
         private readonly Dictionary<string, AssistantTool> _tools;
         private readonly List<BetaMessageParam> _history = new();
+        private readonly ActivityLogService? _log;
 
-        public ClaudeAssistant(DeviceService devices)
+        public ClaudeAssistant(DeviceService devices, ActivityLogService? log = null)
         {
+            _log = log;
             var tools = new AssistantTool[]
             {
                 new ListDevicesTool(devices),
@@ -46,12 +48,14 @@ namespace WinFormsApp1.Ai
             _tools = tools.ToDictionary(t => t.Name);
         }
 
-        public Task<AssistantReply> AskAsync(string message, CancellationToken cancellationToken = default)
+        public async Task<AssistantReply> AskAsync(string message, CancellationToken cancellationToken = default)
         {
             if (string.IsNullOrWhiteSpace(message))
                 throw new ArgumentException("Mesaj boş olamaz.", nameof(message));
 
-            return RunAsync(_history, message.Trim(), _tools.Values, cancellationToken);
+            AssistantReply reply = await RunAsync(_history, message.Trim(), _tools.Values, cancellationToken);
+            WriteLog($"Komut: \"{message.Trim()}\" ({reply.Actions.Count} işlem)");
+            return reply;
         }
 
         public Task<AssistantReply> GetEnergyAdviceAsync(CancellationToken cancellationToken = default)
@@ -62,6 +66,18 @@ namespace WinFormsApp1.Ai
         }
 
         public void Reset() => _history.Clear();
+
+        private void WriteLog(string message)
+        {
+            try
+            {
+                _log?.Write(Models.ActivityCategory.Assistant, message);
+            }
+            catch
+            {
+                // Günlük yazılamaması asistanın cevabını engellememeli.
+            }
+        }
 
         /// <summary>İstek → araç çalıştırma → sonuç döngüsü.</summary>
         private async Task<AssistantReply> RunAsync(List<BetaMessageParam> messages, string userText,

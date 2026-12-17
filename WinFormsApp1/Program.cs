@@ -35,6 +35,8 @@ namespace WinFormsApp1
             var rooms = new RoomService(dbFactory);
             var devices = new DeviceService(dbFactory);
             var users = new UserService(dbFactory);
+            var scenes = new SceneService(dbFactory);
+            var activity = new ActivityLogService(dbFactory);
 
             // Kullanıcı "Çıkış Yap" dedikçe giriş ekranına dön.
             while (true)
@@ -46,7 +48,7 @@ namespace WinFormsApp1
                 }
 
                 // Her oturuma yeni asistan: önceki kullanıcının sohbet geçmişi taşınmaz.
-                using var main = new MainForm(rooms, devices, users, new ClaudeAssistant(devices));
+                using var main = new MainForm(rooms, devices, users, scenes, activity, new ClaudeAssistant(devices, activity));
                 Application.Run(main);
 
                 if (!main.LoggedOut)

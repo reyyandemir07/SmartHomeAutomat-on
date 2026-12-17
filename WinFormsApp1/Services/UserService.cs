@@ -30,6 +30,7 @@ namespace WinFormsApp1.Services
                 if (repo.Any(u => u.Username.ToLower() == lower))
                     throw new ValidationException($"\"{user.Username}\" kullanıcı adı zaten alınmış.");
                 repo.Add(user);
+                Log(db, ActivityCategory.Management, $"Kullanıcı eklendi: {user.Username} ({RoleName(user.Role)})");
                 repo.SaveChanges();
                 return user;
             });
@@ -45,6 +46,7 @@ namespace WinFormsApp1.Services
                 if (user.Role == UserRole.Admin && role != UserRole.Admin)
                     EnsureAnotherAdmin(repo, userId);
                 user.Role = role;
+                Log(db, ActivityCategory.Management, $"Rol değiştirildi: {user.Username} → {RoleName(role)}");
                 repo.SaveChanges();
             });
         }
@@ -58,6 +60,7 @@ namespace WinFormsApp1.Services
                 var repo = new Repository<User>(db);
                 User user = repo.GetById(userId) ?? throw new ValidationException("Kullanıcı bulunamadı.");
                 user.PasswordHash = PasswordHasher.Hash(newPassword);
+                Log(db, ActivityCategory.Management, $"Şifre sıfırlandı: {user.Username}");
                 repo.SaveChanges();
             });
         }
@@ -74,6 +77,7 @@ namespace WinFormsApp1.Services
                 if (!PasswordHasher.Verify(currentPassword, user.PasswordHash))
                     throw new ValidationException("Mevcut şifre hatalı.");
                 user.PasswordHash = PasswordHasher.Hash(newPassword);
+                Log(db, ActivityCategory.Login, "Kendi şifresini değiştirdi");
                 repo.SaveChanges();
             });
         }
@@ -91,9 +95,12 @@ namespace WinFormsApp1.Services
                 if (user.Role == UserRole.Admin)
                     EnsureAnotherAdmin(repo, userId);
                 repo.Delete(user);
+                Log(db, ActivityCategory.Management, $"Kullanıcı silindi: {user.Username}");
                 repo.SaveChanges();
             });
         }
+
+        private static string RoleName(UserRole role) => role == UserRole.Admin ? "Yönetici" : "Kullanıcı";
 
         private static void ValidatePassword(string password)
         {

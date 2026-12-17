@@ -24,6 +24,8 @@ namespace WinFormsApp1.Forms
         private readonly RoomService _rooms;
         private readonly DeviceService _devices;
         private readonly UserService _users;
+        private readonly SceneService _scenes;
+        private readonly ActivityLogService _activity;
         private readonly IAiAssistant _assistant;
         private AssistantForm? _assistantForm;
 
@@ -36,8 +38,11 @@ namespace WinFormsApp1.Forms
         /// <summary>Kullanıcı "Çıkış Yap" dediyse true; Program giriş ekranına döner.</summary>
         public bool LoggedOut { get; private set; }
 
-        public MainForm(RoomService rooms, DeviceService devices, UserService users, IAiAssistant assistant)
+        public MainForm(RoomService rooms, DeviceService devices, UserService users,
+            SceneService scenes, ActivityLogService activity, IAiAssistant assistant)
         {
+            _scenes = scenes;
+            _activity = activity;
             _rooms = rooms;
             _devices = devices;
             _users = users;
