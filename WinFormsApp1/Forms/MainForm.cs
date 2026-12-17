@@ -5,6 +5,7 @@ using DevExpress.XtraEditors;
 using DevExpress.XtraEditors.Repository;
 using DevExpress.XtraGrid.Views.Base;
 using DevExpress.XtraGrid.Views.Grid;
+using WinFormsApp1.Ai;
 using WinFormsApp1.Forms.Common;
 using WinFormsApp1.Forms.Devices;
 using WinFormsApp1.Forms.Rooms;
@@ -23,6 +24,8 @@ namespace WinFormsApp1.Forms
         private readonly RoomService _rooms;
         private readonly DeviceService _devices;
         private readonly UserService _users;
+        private readonly IAiAssistant _assistant;
+        private AssistantForm? _assistantForm;
 
         // Her değer aralığı (min, max) için bir kaydırıcı editörü; satıra göre doğru olanı seçilir.
         private readonly Dictionary<(int Min, int Max), RepositoryItemTrackBar> _trackBars = new();
@@ -33,11 +36,12 @@ namespace WinFormsApp1.Forms
         /// <summary>Kullanıcı "Çıkış Yap" dediyse true; Program giriş ekranına döner.</summary>
         public bool LoggedOut { get; private set; }
 
-        public MainForm(RoomService rooms, DeviceService devices, UserService users)
+        public MainForm(RoomService rooms, DeviceService devices, UserService users, IAiAssistant assistant)
         {
             _rooms = rooms;
             _devices = devices;
             _users = users;
+            _assistant = assistant;
             InitializeComponent();
             SetIcons();
         }
@@ -310,6 +314,30 @@ namespace WinFormsApp1.Forms
             dialog.ShowDialog(this);
         }
 
+        private void btnAssistant_ItemClick(object? sender, ItemClickEventArgs e) => ShowAssistant();
+
+        private async void btnAdvice_ItemClick(object? sender, ItemClickEventArgs e)
+        {
+            AssistantForm form = ShowAssistant();
+            await form.RequestAdviceAsync();
+        }
+
+        /// <summary>Asistan penceresini açar (zaten açıksa öne getirir). Ana ekranla birlikte kullanılabilir.</summary>
+        private AssistantForm ShowAssistant()
+        {
+            if (_assistantForm is null || _assistantForm.IsDisposed)
+            {
+                _assistantForm = new AssistantForm(_assistant);
+                _assistantForm.DataChanged += (_, _) => LoadRooms();
+                _assistantForm.Show(this);
+            }
+            else
+            {
+                _assistantForm.Activate();
+            }
+            return _assistantForm;
+        }
+
         private void btnLogout_ItemClick(object? sender, ItemClickEventArgs e)
         {
             LoggedOut = true;
@@ -328,6 +356,8 @@ namespace WinFormsApp1.Forms
             SetSvg(btnDevices, "svgimages/icon%20builder/electronics_tv.svg");
             SetSvg(btnUsers, "svgimages/outlook%20inspired/employees.svg");
             SetSvg(btnChangePassword, "svgimages/icon%20builder/security_key.svg");
+            SetSvg(btnAssistant, "svgimages/icon%20builder/actions_comment.svg");
+            SetSvg(btnAdvice, "svgimages/icon%20builder/business_idea.svg");
         }
 
         private static void SetSvg(BarItem item, string path)

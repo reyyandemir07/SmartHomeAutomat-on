@@ -30,10 +30,13 @@ namespace WinFormsApp1.Forms
             btnDevices = new DevExpress.XtraBars.BarButtonItem();
             btnUsers = new DevExpress.XtraBars.BarButtonItem();
             btnChangePassword = new DevExpress.XtraBars.BarButtonItem();
+            btnAssistant = new DevExpress.XtraBars.BarButtonItem();
+            btnAdvice = new DevExpress.XtraBars.BarButtonItem();
             pageHome = new DevExpress.XtraBars.Ribbon.RibbonPage();
             grpControl = new DevExpress.XtraBars.Ribbon.RibbonPageGroup();
             grpAdmin = new DevExpress.XtraBars.Ribbon.RibbonPageGroup();
             grpReport = new DevExpress.XtraBars.Ribbon.RibbonPageGroup();
+            grpAi = new DevExpress.XtraBars.Ribbon.RibbonPageGroup();
             grpAccount = new DevExpress.XtraBars.Ribbon.RibbonPageGroup();
             pageView = new DevExpress.XtraBars.Ribbon.RibbonPage();
             grpSkins = new DevExpress.XtraBars.Ribbon.RibbonPageGroup();
@@ -77,9 +80,9 @@ namespace WinFormsApp1.Forms
             ribbon.ExpandCollapseItem.Id = 0;
             ribbon.Items.AddRange(new DevExpress.XtraBars.BarItem[] {
                 ribbon.ExpandCollapseItem, btnRefresh, btnAllOff, btnExport, btnLogout, skinGallery, barUser, barActive, barPower,
-                btnRooms, btnDevices, btnUsers, btnChangePassword });
+                btnRooms, btnDevices, btnUsers, btnChangePassword, btnAssistant, btnAdvice });
             ribbon.Location = new Point(0, 0);
-            ribbon.MaxItemId = 13;
+            ribbon.MaxItemId = 15;
             ribbon.Name = "ribbon";
             ribbon.Pages.AddRange(new DevExpress.XtraBars.Ribbon.RibbonPage[] { pageHome, pageView });
             ribbon.RibbonStyle = DevExpress.XtraBars.Ribbon.RibbonControlStyle.Office2019;
@@ -160,9 +163,24 @@ namespace WinFormsApp1.Forms
             btnChangePassword.Name = "btnChangePassword";
             btnChangePassword.ItemClick += btnChangePassword_ItemClick;
             //
+            // btnAssistant
+            //
+            btnAssistant.Caption = "Akıllı Asistan";
+            btnAssistant.Id = 13;
+            btnAssistant.Name = "btnAssistant";
+            btnAssistant.ItemShortcut = new DevExpress.XtraBars.BarShortcut(Keys.F2);
+            btnAssistant.ItemClick += btnAssistant_ItemClick;
+            //
+            // btnAdvice
+            //
+            btnAdvice.Caption = "Enerji Önerisi";
+            btnAdvice.Id = 14;
+            btnAdvice.Name = "btnAdvice";
+            btnAdvice.ItemClick += btnAdvice_ItemClick;
+            //
             // pageHome
             //
-            pageHome.Groups.AddRange(new DevExpress.XtraBars.Ribbon.RibbonPageGroup[] { grpControl, grpAdmin, grpReport, grpAccount });
+            pageHome.Groups.AddRange(new DevExpress.XtraBars.Ribbon.RibbonPageGroup[] { grpControl, grpAi, grpAdmin, grpReport, grpAccount });
             pageHome.Name = "pageHome";
             pageHome.Text = "Ana Sayfa";
             //
@@ -172,6 +190,13 @@ namespace WinFormsApp1.Forms
             grpControl.ItemLinks.Add(btnAllOff);
             grpControl.Name = "grpControl";
             grpControl.Text = "Kontrol";
+            //
+            // grpAi
+            //
+            grpAi.ItemLinks.Add(btnAssistant);
+            grpAi.ItemLinks.Add(btnAdvice);
+            grpAi.Name = "grpAi";
+            grpAi.Text = "Yapay Zekâ";
             //
             // grpAdmin
             //
@@ -450,6 +475,9 @@ namespace WinFormsApp1.Forms
         private DevExpress.XtraBars.BarButtonItem btnDevices;
         private DevExpress.XtraBars.BarButtonItem btnUsers;
         private DevExpress.XtraBars.BarButtonItem btnChangePassword;
+        private DevExpress.XtraBars.BarButtonItem btnAssistant;
+        private DevExpress.XtraBars.BarButtonItem btnAdvice;
+        private DevExpress.XtraBars.Ribbon.RibbonPageGroup grpAi;
         private DevExpress.XtraBars.Ribbon.RibbonPageGroup grpReport;
         private DevExpress.XtraBars.Ribbon.RibbonPageGroup grpAccount;
         private DevExpress.XtraBars.Ribbon.RibbonPage pageView;

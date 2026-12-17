@@ -1,3 +1,4 @@
+using WinFormsApp1.Ai;
 using WinFormsApp1.Data;
 using WinFormsApp1.Forms;
 using WinFormsApp1.Services;
@@ -44,7 +45,8 @@ namespace WinFormsApp1
                         return;
                 }
 
-                using var main = new MainForm(rooms, devices, users);
+                // Her oturuma yeni asistan: önceki kullanıcının sohbet geçmişi taşınmaz.
+                using var main = new MainForm(rooms, devices, users, new ClaudeAssistant(devices));
                 Application.Run(main);
 
                 if (!main.LoggedOut)
