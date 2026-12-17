@@ -44,6 +44,46 @@ namespace WinFormsApp1.Data
             }
 
             db.SaveChanges();
+
+            if (!db.Scenes.Any())
+            {
+                SeedScenes(db);
+                db.SaveChanges();
+            }
+        }
+
+        /// <summary>
+        /// Örnek senaryolar. Cihazlar adlarıyla bulunur; kullanıcı bir cihazı silmiş veya adını
+        /// değiştirmişse o adım atlanır.
+        /// </summary>
+        private static void SeedScenes(SmartHomeDbContext db)
+        {
+            Dictionary<string, int> ids = db.Devices
+                .AsEnumerable()
+                .GroupBy(d => d.DeviceName)
+                .ToDictionary(g => g.Key, g => g.First().Id);
+
+            Scene Build(string name, string description, params (string Device, bool On, int? Value)[] steps)
+            {
+                var scene = new Scene { Name = name, Description = description };
+                foreach (var (device, on, value) in steps)
+                    if (ids.TryGetValue(device, out int id))
+                        scene.Actions.Add(new SceneAction { DeviceId = id, TurnOn = on, Value = value });
+                return scene;
+            }
+
+            db.Scenes.AddRange(
+                Build("Evden Çıkış", "Lambaları, klimayı, TV'yi ve prizi kapatır; kapıyı kilitler.",
+                    ("Tavan Lambası", false, null), ("Mutfak Lambası", false, null), ("Gece Lambası", false, null),
+                    ("Klima", false, null), ("Termostat", false, null), ("Televizyon", false, null),
+                    ("Kahve Makinesi Prizi", false, null), ("Kapı Kilidi", true, null), ("Güvenlik Kamerası", true, null)),
+                Build("Eve Geliş", "Salonu aydınlatır, klimayı 22 °C'ye ayarlar, perdeyi açar.",
+                    ("Tavan Lambası", true, 80), ("Klima", true, 22), ("Perde", true, 100)),
+                Build("Gece Modu", "Salonu kapatır, gece lambasını kısık açar, perdeyi kapatır, kapıyı kilitler.",
+                    ("Tavan Lambası", false, null), ("Televizyon", false, null), ("Perde", true, 0),
+                    ("Gece Lambası", true, 20), ("Termostat", true, 21), ("Kapı Kilidi", true, null)),
+                Build("Film Modu", "Salon ışığını kısar, perdeyi kapatır ve televizyonu açar.",
+                    ("Tavan Lambası", true, 15), ("Perde", true, 0), ("Televizyon", true, null)));
         }
 
         private static Room CreateRoom(string name, string floor, params Device[] devices)

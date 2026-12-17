@@ -36,6 +36,21 @@ namespace WinFormsApp1.Services
         protected void Execute(Action<SmartHomeDbContext> action) =>
             Execute(db => { action(db); return true; });
 
+        /// <summary>
+        /// Aynı DbContext'e bir günlük kaydı ekler; asıl değişiklikle birlikte tek
+        /// SaveChanges içinde yazılır, böylece kayıt ile işlem birbirinden kopmaz.
+        /// </summary>
+        protected static void Log(SmartHomeDbContext db, ActivityCategory category, string message, string? username = null)
+        {
+            db.ActivityLogs.Add(new ActivityLog
+            {
+                Timestamp = DateTime.Now,
+                Username = username ?? Session.CurrentUser?.Username ?? "sistem",
+                Category = category,
+                Message = message
+            });
+        }
+
         protected static void RequireAdmin()
         {
             if (!Session.IsAdmin)
