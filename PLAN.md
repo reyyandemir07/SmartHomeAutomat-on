@@ -108,12 +108,12 @@ Klasörler: `Models/`, `Data/`, `Services/`, `Security/`, `Forms/`, `Migrations/
 - [x] API anahtarı yoksa/hata olursa anlaşılır mesaj; kapı kilidi asistanla açılamaz
 
 ### Aşama 8: Teslim
-- [ ] Hata yönetimi gözden geçirme, son testler
+- [x] Hata yönetimi gözden geçirme (genel hata yakalayıcı, günlük hatası girişi engellemez), son testler: 83 otomatik kontrol başarılı
 - [x] README'ye ekran görüntüleri
 - [ ] Yazılı rapor (kapak, özet, teknolojiler, ER şeması, sınıf yapısı, ekran görüntüleri, zorluklar, sonuç);
       taslak: [docs/rapor-taslagi.md](docs/rapor-taslagi.md), öğrenci tarafından tamamlanacak
 - [x] Sunum/demo senaryosu: [docs/demo-senaryosu.md](docs/demo-senaryosu.md)
-- [ ] Repo herkese açık veya hocaya erişim verilmiş olmalı
+- [x] Repo herkese açık (public)
 
 ## 7. Notlar
 

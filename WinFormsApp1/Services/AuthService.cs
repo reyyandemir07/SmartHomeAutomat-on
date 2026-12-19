@@ -46,11 +46,18 @@ namespace WinFormsApp1.Services
         {
             // Kullanıcı adı alanı sınırlı; uzun ya da hatalı denemeler kısaltılır.
             string name = username.Length > 50 ? username[..50] : username;
-            Execute(db =>
+            try
             {
-                Log(db, ActivityCategory.Login, message, name);
-                db.SaveChanges();
-            });
+                Execute(db =>
+                {
+                    Log(db, ActivityCategory.Login, message, name);
+                    db.SaveChanges();
+                });
+            }
+            catch
+            {
+                // Günlüğün yazılamaması (ör. veritabanı kilitli) girişi engellememeli.
+            }
         }
     }
 }
