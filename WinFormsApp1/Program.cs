@@ -1,6 +1,7 @@
 using WinFormsApp1.Ai;
 using WinFormsApp1.Data;
 using WinFormsApp1.Forms;
+using WinFormsApp1.Models;
 using WinFormsApp1.Services;
 
 namespace WinFormsApp1
@@ -11,6 +12,15 @@ namespace WinFormsApp1
         static void Main()
         {
             ApplicationConfiguration.Initialize();
+
+            // Hiçbir yerde yakalanmamış bir hata olursa uygulama sessizce çökmesin; kullanıcıya anlaşılır mesaj gösterilsin.
+            Application.SetUnhandledExceptionMode(UnhandledExceptionMode.CatchException);
+            Application.ThreadException += (_, e) => ShowUnexpectedError(e.Exception);
+            AppDomain.CurrentDomain.UnhandledException += (_, e) =>
+            {
+                if (e.ExceptionObject is Exception ex)
+                    ShowUnexpectedError(ex);
+            };
 
             // DevExpress görünümü: modern tema ve tüm formlarda tutarlı yazı tipi.
             DevExpress.Skins.SkinManager.EnableFormSkins();
@@ -56,6 +66,17 @@ namespace WinFormsApp1
 
                 auth.Logout();
             }
+        }
+
+        private static void ShowUnexpectedError(Exception ex)
+        {
+            string message = ex switch
+            {
+                ValidationException => ex.Message,
+                UnauthorizedAccessException => ex.Message,
+                _ => $"Beklenmeyen bir hata oluştu. İşlem tamamlanamadı.\n\nAyrıntı: {ex.Message}"
+            };
+            DevExpress.XtraEditors.XtraMessageBox.Show(message, "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
         }
     }
 }
