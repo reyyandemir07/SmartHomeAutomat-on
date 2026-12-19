@@ -15,6 +15,7 @@ namespace WinFormsApp1.Forms.Common
         private const int ChromeHeight = 96;
 
         private int _fieldCount;
+        private int _extraHeight;
 
         public EditDialogBase()
         {
@@ -31,8 +32,25 @@ namespace WinFormsApp1.Forms.Common
             LayoutControlItem item = layout.Root.AddItem(caption, editor);
             item.TextLocation = DevExpress.Utils.Locations.Top;
             _fieldCount++;
-            ClientSize = new Size(ClientSize.Width, ChromeHeight + _fieldCount * FieldHeight);
+            ClientSize = new Size(ClientSize.Width, ChromeHeight + _fieldCount * FieldHeight + _extraHeight);
             return editor;
+        }
+
+        /// <summary>
+        /// Editör olmayan bir denetim ekler (ör. senaryo adımları tablosu); verilen yükseklikte yer kaplar.
+        /// </summary>
+        protected TControl AddControl<TControl>(string caption, TControl control, int height) where TControl : Control
+        {
+            control.Name = $"field{_fieldCount}";
+            LayoutControlItem item = layout.Root.AddItem(caption, control);
+            item.TextLocation = DevExpress.Utils.Locations.Top;
+            item.SizeConstraintsType = SizeConstraintsType.Custom;
+            item.MinSize = new Size(100, height);
+            item.MaxSize = new Size(0, height);
+            _fieldCount++;
+            _extraHeight += height + 26 - FieldHeight;
+            ClientSize = new Size(ClientSize.Width, ChromeHeight + _fieldCount * FieldHeight + _extraHeight);
+            return control;
         }
 
         /// <summary>Alanın görünürlüğünü değiştirir (örn. yalnızca bazı cihaz türlerinde değer alanı).</summary>

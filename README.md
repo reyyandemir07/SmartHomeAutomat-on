@@ -4,7 +4,7 @@ Evdeki odaları ve akıllı cihazları (lamba, termostat, priz, perde, kamera, k
 tek bir masaüstü uygulamasından yönetmek için geliştirilen bir Windows Forms uygulaması.
 Nesne Tabanlı Programlama dersi dönem projesidir.
 
-> 🚧 Proje geliştirme aşamasındadır. Yol haritası için [PLAN.md](PLAN.md) dosyasına bakın.
+> Yol haritası ve föy kurallarına uyum için [PLAN.md](PLAN.md) dosyasına bakın.
 
 ## Ekran görüntüleri
 
@@ -22,9 +22,13 @@ Nesne Tabanlı Programlama dersi dönem projesidir.
 |---|---|
 | ![Oda yönetimi](docs/screenshots/oda-yonetimi.png) | ![Kullanıcı yönetimi](docs/screenshots/kullanici-yonetimi.png) |
 
-| Akıllı asistan |
-|---|
-| ![Akıllı asistan](docs/screenshots/asistan.png) |
+| Senaryolar | Senaryo düzenleme |
+|---|---|
+| ![Senaryolar](docs/screenshots/senaryolar.png) | ![Senaryo düzenleme](docs/screenshots/senaryo-duzenle.png) |
+
+| Akıllı asistan | Aktivite günlüğü |
+|---|---|
+| ![Akıllı asistan](docs/screenshots/asistan.png) | ![Aktivite günlüğü](docs/screenshots/gunluk.png) |
 
 ## Özellikler
 
@@ -42,8 +46,10 @@ Nesne Tabanlı Programlama dersi dönem projesidir.
 - **Yapay zekâ asistanı (Claude API):** doğal dil komutlarıyla cihaz kontrolü
   ("salondaki lambayı %40 yap", "yatak odası termostatını 24 dereceye ayarla") ve
   cihazların anlık durumuna göre **enerji tasarrufu önerileri**
-
-**Planlananlar:** Senaryolar ("Evden Çıkış", "Gece Modu") ve aktivite günlüğü.
+- **Senaryolar:** tek tıkla birden çok cihazı ayarlama ("Evden Çıkış", "Eve Geliş", "Gece Modu", "Film Modu");
+  yönetici senaryo ekler/düzenler, her kullanıcı çalıştırabilir
+- **Aktivite günlüğü:** girişler, cihaz işlemleri, senaryolar, asistan komutları ve yönetim işlemleri
+  kullanıcı ve zamanla kaydedilir; tarih, tür ve metinle filtrelenir, Excel/PDF olarak dışa aktarılır
 
 ## Kullanılan teknolojiler
 
@@ -107,14 +113,16 @@ Forms (arayüz)  →  Services (iş mantığı)  →  Data (EF Core, Repository<
 
 | Klasör | İçerik |
 |---|---|
-| `Models/` | `EntityBase`, soyut `Device` ve alt sınıfları, `IAdjustable`, `Room`, `User`, `DeviceFactory` |
+| `Models/` | `EntityBase`, soyut `Device` ve alt sınıfları, `IAdjustable`, `Room`, `User`, `Scene`, `SceneAction`, `ActivityLog`, `DeviceFactory` |
 | `Data/` | `SmartHomeDbContext`, `IRepository<T>`, `Repository<T>`, `DbSeeder` |
-| `Services/` | `ServiceBase`, `AuthService`, `RoomService`, `DeviceService`, `UserService` |
+| `Services/` | `ServiceBase`, `AuthService`, `RoomService`, `DeviceService`, `UserService`, `SceneService`, `ActivityLogService` |
 | `Security/` | `PasswordHasher` |
 | `Ai/` | `IAiAssistant`, `ClaudeAssistant` (Claude API), soyut `AssistantTool` ve araçları (`ListDevicesTool`, `SetDevicePowerTool`, `SetDeviceValueTool`) |
 | `Forms/` | `LoginForm` (XtraForm), `MainForm` (RibbonForm), tablo satır modelleri (`RoomRow`, `DeviceRow`) |
 | `Forms/Common/` | `ManagementFormBase` (liste ekranlarının atası), `EditDialogBase` (ekle/düzenle pencerelerinin atası) |
 | `Forms/Rooms`, `Forms/Devices`, `Forms/Users` | Yönetim ekranları ve ekle/düzenle pencereleri |
+| `Forms/Scenes` | Senaryo listesi/çalıştırma ve senaryo düzenleme (adım tablosu) |
+| `Forms/ActivityLogForm` | Aktivite günlüğü (filtre, dışa aktarma) |
 | `Forms/AssistantForm` | Yapay zekâ asistanı penceresi |
 
 ### Yapay zekâ asistanı nasıl çalışır?
@@ -153,6 +161,19 @@ sınıf olduğunu belirtir.
 | Users | Id, Username (benzersiz), PasswordHash, Role |
 | Rooms | Id, RoomName, Floor |
 | Devices | Id, DeviceName, DeviceType, IsActive, Value, RoomId → Rooms |
+| Scenes | Id, Name (benzersiz), Description |
+| SceneActions | Id, SceneId → Scenes, DeviceId → Devices, TurnOn, Value |
+| ActivityLogs | Id, Timestamp, Username, Category, Message |
+
+İlişkiler: bir oda birçok cihaz içerir; bir senaryo birçok adım içerir ve her adım bir cihazı ayarlar
+(oda, senaryo veya cihaz silinince bağlı kayıtlar da silinir). Günlük kayıtları işlemle aynı
+`SaveChanges` içinde yazılır.
+
+## Belgeler
+
+- [PLAN.md](PLAN.md): föy kurallarına uyum, mimari ve aşamalar
+- [docs/rapor-taslagi.md](docs/rapor-taslagi.md): yazılı rapor taslağı (ER şeması, sınıf diyagramı)
+- [docs/demo-senaryosu.md](docs/demo-senaryosu.md): canlı demo adımları
 
 ## Yapay zeka kullanımı hakkında
 

@@ -25,12 +25,32 @@ namespace WinFormsApp1.Services
             User? user = Execute(db => new Repository<User>(db).Find(u => u.Username == name).FirstOrDefault());
 
             if (user is null || !PasswordHasher.Verify(password, user.PasswordHash))
+            {
+                WriteLog("Başarısız giriş denemesi", name);
                 return null;
+            }
 
             Session.CurrentUser = user;
+            WriteLog("Oturum açtı", user.Username);
             return user;
         }
 
-        public void Logout() => Session.CurrentUser = null;
+        public void Logout()
+        {
+            if (Session.CurrentUser is { } user)
+                WriteLog("Oturumu kapattı", user.Username);
+            Session.CurrentUser = null;
+        }
+
+        private void WriteLog(string message, string username)
+        {
+            // Kullanıcı adı alanı sınırlı; uzun ya da hatalı denemeler kısaltılır.
+            string name = username.Length > 50 ? username[..50] : username;
+            Execute(db =>
+            {
+                Log(db, ActivityCategory.Login, message, name);
+                db.SaveChanges();
+            });
+        }
     }
 }

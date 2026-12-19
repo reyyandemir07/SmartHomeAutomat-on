@@ -10,6 +10,9 @@ namespace WinFormsApp1.Data
         public DbSet<User> Users => Set<User>();
         public DbSet<Room> Rooms => Set<Room>();
         public DbSet<Device> Devices => Set<Device>();
+        public DbSet<Scene> Scenes => Set<Scene>();
+        public DbSet<SceneAction> SceneActions => Set<SceneAction>();
+        public DbSet<ActivityLog> ActivityLogs => Set<ActivityLog>();
 
         public SmartHomeDbContext() { }
 
@@ -62,6 +65,32 @@ namespace WinFormsApp1.Data
             modelBuilder.Entity<AdjustableDevice>()
                 .Property(d => d.Value)
                 .HasColumnName("Value");
+
+            modelBuilder.Entity<Scene>(e =>
+            {
+                e.HasIndex(s => s.Name).IsUnique();
+                e.Property(s => s.Name).HasMaxLength(100);
+                e.Property(s => s.Description).HasMaxLength(250);
+                e.HasMany(s => s.Actions)
+                 .WithOne(a => a.Scene)
+                 .HasForeignKey(a => a.SceneId)
+                 .OnDelete(DeleteBehavior.Cascade);
+            });
+
+            // Cihaz silinince onu kullanan senaryo adımları da silinir.
+            modelBuilder.Entity<SceneAction>()
+                .HasOne(a => a.Device)
+                .WithMany()
+                .HasForeignKey(a => a.DeviceId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            modelBuilder.Entity<ActivityLog>(e =>
+            {
+                e.HasIndex(l => l.Timestamp);
+                e.Property(l => l.Username).HasMaxLength(50);
+                e.Property(l => l.Category).HasConversion<string>().HasMaxLength(20);
+                e.Property(l => l.Message).HasMaxLength(ActivityLog.MaxMessageLength);
+            });
         }
     }
 }

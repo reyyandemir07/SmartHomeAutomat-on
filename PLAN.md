@@ -34,7 +34,7 @@ tek bir masaüstü uygulamasından yönetmek:
 ```
 UI (Forms, DevExpress)
    │  yalnızca servisleri çağırır
-Business (Services)      AuthService, DeviceService, RoomService, UserService, SceneService, AiAssistantService
+Business (Services)      AuthService, DeviceService, RoomService, UserService, SceneService, ActivityLogService; Ai: IAiAssistant, ClaudeAssistant
    │  IRepository<T> üzerinden
 DataAccess (Data)        SmartHomeDbContext, Repository<T>, DbSeeder
    │
@@ -63,7 +63,7 @@ Klasörler: `Models/`, `Data/`, `Services/`, `Security/`, `Forms/`, `Migrations/
 - **Devices** (Id, DeviceName, DeviceType *ayırıcı*, IsActive, Value, RoomId → Rooms)
 - **Scenes** (Id, Name, Description)
 - **SceneActions** (Id, SceneId → Scenes, DeviceId → Devices, TurnOn, Value)
-- **ActivityLogs** (Id, Timestamp, UserId → Users, DeviceId → Devices *boş olabilir*, Message, Source: Manuel/Senaryo/YapayZeka)
+- **ActivityLogs** (Id, Timestamp, Username, Category: Giriş/Cihaz/Senaryo/Asistan/Yönetim, Message). Kullanıcı adı metin olarak tutulur; kullanıcı silinse de geçmiş kayıt korunur.
 
 ## 6. Aşamalar
 
@@ -94,10 +94,11 @@ Klasörler: `Models/`, `Data/`, `Services/`, `Security/`, `Forms/`, `Migrations/
 - [x] Kullanıcı yönetimi (yalnızca Yönetici): ekle, sil, rol, şifre sıfırlama
 - [x] Her kullanıcı için Şifre Değiştir; Yönetim menüsü yalnızca yöneticiye görünür
 
-### Aşama 6: Senaryolar ve aktivite günlüğü
-- [ ] Scenes, SceneActions, ActivityLogs tabloları (migration)
-- [ ] Senaryo oluştur/düzenle/çalıştır
-- [ ] Günlük ekranı, filtreleme; Excel/PDF dışa aktarma
+### Aşama 6: Senaryolar ve aktivite günlüğü ✅
+- [x] Scenes, SceneActions, ActivityLogs tabloları (migration `ScenesAndActivityLog`), 4 örnek senaryo
+- [x] Senaryo oluştur/düzenle/sil (yönetici), çalıştır (herkes); Ribbon'da "Senaryo Çalıştır" açılır menüsü
+- [x] Tüm işlemler günlüğe yazılır (`ServiceBase.Log`, işlemle aynı SaveChanges)
+- [x] Günlük ekranı: tarih/tür/metin filtresi; Excel/PDF dışa aktarma; yönetici için eski kayıt temizleme
 
 ### Aşama 7: Yapay zeka asistanı (Claude API) ✅
 - [x] `IAiAssistant` + `ClaudeAssistant` (resmî Anthropic C# SDK, Messages API, tool use ile cihaz komutları)
@@ -108,9 +109,10 @@ Klasörler: `Models/`, `Data/`, `Services/`, `Security/`, `Forms/`, `Migrations/
 
 ### Aşama 8: Teslim
 - [ ] Hata yönetimi gözden geçirme, son testler
-- [ ] README'ye ekran görüntüleri
-- [ ] Yazılı rapor (kapak, özet, teknolojiler, ER şeması, sınıf yapısı, ekran görüntüleri, zorluklar, sonuç)
-- [ ] Sunum/demo senaryosu
+- [x] README'ye ekran görüntüleri
+- [ ] Yazılı rapor (kapak, özet, teknolojiler, ER şeması, sınıf yapısı, ekran görüntüleri, zorluklar, sonuç);
+      taslak: [docs/rapor-taslagi.md](docs/rapor-taslagi.md), öğrenci tarafından tamamlanacak
+- [x] Sunum/demo senaryosu: [docs/demo-senaryosu.md](docs/demo-senaryosu.md)
 - [ ] Repo herkese açık veya hocaya erişim verilmiş olmalı
 
 ## 7. Notlar

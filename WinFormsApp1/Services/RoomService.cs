@@ -25,6 +25,7 @@ namespace WinFormsApp1.Services
                 var repo = new Repository<Room>(db);
                 EnsureUniqueName(repo, room.RoomName, excludeId: 0);
                 repo.Add(room);
+                Log(db, ActivityCategory.Management, $"Oda eklendi: {room.RoomName}");
                 repo.SaveChanges();
                 return room;
             });
@@ -40,6 +41,7 @@ namespace WinFormsApp1.Services
                 room.RoomName = roomName;
                 room.Floor = floor;
                 EnsureUniqueName(repo, room.RoomName, excludeId: roomId);
+                Log(db, ActivityCategory.Management, $"Oda güncellendi: {room.RoomName}");
                 repo.SaveChanges();
             });
         }
@@ -53,6 +55,7 @@ namespace WinFormsApp1.Services
                 var repo = new Repository<Room>(db);
                 Room room = repo.GetById(roomId) ?? throw new ValidationException("Oda bulunamadı.");
                 repo.Delete(room);
+                Log(db, ActivityCategory.Management, $"Oda silindi: {room.RoomName}");
                 repo.SaveChanges();
             });
         }
