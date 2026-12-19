@@ -14,6 +14,14 @@ Nesne Tabanlı Programlama dersi dönem projesidir.
 
 ![Tüm cihazlar](docs/screenshots/ana-ekran-tum-cihazlar.png)
 
+| Cihaz yönetimi | Yeni cihaz |
+|---|---|
+| ![Cihaz yönetimi](docs/screenshots/cihaz-yonetimi.png) | ![Yeni cihaz](docs/screenshots/cihaz-ekle.png) |
+
+| Oda yönetimi | Kullanıcı yönetimi |
+|---|---|
+| ![Oda yönetimi](docs/screenshots/oda-yonetimi.png) | ![Kullanıcı yönetimi](docs/screenshots/kullanici-yonetimi.png) |
+
 ## Özellikler
 
 - Kullanıcı girişi; **Yönetici** ve **Kullanıcı** rolleri
@@ -23,11 +31,13 @@ Nesne Tabanlı Programlama dersi dönem projesidir.
 - Cihaz türüne göre anlık tahmini enerji tüketimi ve toplamlar
 - "Tümünü Kapat" (kapı kilidi ve kameralar hariç)
 - Cihaz listesini Excel veya PDF olarak dışa aktarma
-- Oda, cihaz ve kullanıcı işlemleri için iş katmanı (ekle, listele, güncelle, sil)
+- **Yönetim ekranları** (yalnızca Yönetici): oda, cihaz ve kullanıcı ekleme, listeleme, düzenleme, silme; tabloda arama
+- Kullanıcı rolü değiştirme, şifre sıfırlama; her kullanıcı için kendi şifresini değiştirme
+- Girdi doğrulama ve anlamlı uyarılar (boş ad, aynı oda/kullanıcı adı, değer aralığı, son yöneticiyi silme engeli vb.)
 - İlk açılışta veritabanı ve örnek veri otomatik oluşturulur
 
-**Planlananlar:** Oda/cihaz/kullanıcı yönetim ekranları, senaryolar ("Evden Çıkış", "Gece Modu"),
-aktivite günlüğü ve **Claude API** ile doğal dil komutları ("salonu karart, klimayı 22 yap").
+**Planlananlar:** Senaryolar ("Evden Çıkış", "Gece Modu"), aktivite günlüğü ve
+**Claude API** ile doğal dil komutları ("salonu karart, klimayı 22 yap").
 
 ## Kullanılan teknolojiler
 
@@ -81,6 +91,8 @@ Forms (arayüz)  →  Services (iş mantığı)  →  Data (EF Core, Repository<
 | `Services/` | `ServiceBase`, `AuthService`, `RoomService`, `DeviceService`, `UserService` |
 | `Security/` | `PasswordHasher` |
 | `Forms/` | `LoginForm` (XtraForm), `MainForm` (RibbonForm), tablo satır modelleri (`RoomRow`, `DeviceRow`) |
+| `Forms/Common/` | `ManagementFormBase` (liste ekranlarının atası), `EditDialogBase` (ekle/düzenle pencerelerinin atası) |
+| `Forms/Rooms`, `Forms/Devices`, `Forms/Users` | Yönetim ekranları ve ekle/düzenle pencereleri |
 
 ### Cihaz sınıf hiyerarşisi
 
