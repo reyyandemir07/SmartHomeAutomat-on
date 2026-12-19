@@ -22,6 +22,10 @@ Nesne Tabanlı Programlama dersi dönem projesidir.
 |---|---|
 | ![Oda yönetimi](docs/screenshots/oda-yonetimi.png) | ![Kullanıcı yönetimi](docs/screenshots/kullanici-yonetimi.png) |
 
+| Akıllı asistan |
+|---|
+| ![Akıllı asistan](docs/screenshots/asistan.png) |
+
 ## Özellikler
 
 - Kullanıcı girişi; **Yönetici** ve **Kullanıcı** rolleri
@@ -35,9 +39,11 @@ Nesne Tabanlı Programlama dersi dönem projesidir.
 - Kullanıcı rolü değiştirme, şifre sıfırlama; her kullanıcı için kendi şifresini değiştirme
 - Girdi doğrulama ve anlamlı uyarılar (boş ad, aynı oda/kullanıcı adı, değer aralığı, son yöneticiyi silme engeli vb.)
 - İlk açılışta veritabanı ve örnek veri otomatik oluşturulur
+- **Yapay zekâ asistanı (Claude API):** doğal dil komutlarıyla cihaz kontrolü
+  ("salondaki lambayı %40 yap", "yatak odası termostatını 24 dereceye ayarla") ve
+  cihazların anlık durumuna göre **enerji tasarrufu önerileri**
 
-**Planlananlar:** Senaryolar ("Evden Çıkış", "Gece Modu"), aktivite günlüğü ve
-**Claude API** ile doğal dil komutları ("salonu karart, klimayı 22 yap").
+**Planlananlar:** Senaryolar ("Evden Çıkış", "Gece Modu") ve aktivite günlüğü.
 
 ## Kullanılan teknolojiler
 
@@ -47,7 +53,7 @@ Nesne Tabanlı Programlama dersi dönem projesidir.
 | Arayüz | Windows Forms, DevExpress WinForms 26.1 |
 | Veritabanı | SQLite |
 | Veri erişimi | Entity Framework Core 10 (Code First, migration) |
-| Yapay zeka | Anthropic Claude API *(eklenecek)* |
+| Yapay zeka | Anthropic Claude API (resmî `Anthropic` C# SDK, Messages API + tool use) |
 
 ## Kurulum ve çalıştırma
 
@@ -66,6 +72,21 @@ Nesne Tabanlı Programlama dersi dönem projesidir.
 5. Varsayılan giriş bilgileri: kullanıcı adı `admin`, şifre `admin123`.
 
 Veritabanı (`smart_home.db`) uygulamanın çalıştığı klasörde ilk açılışta oluşturulur ve repoya eklenmez.
+
+### Yapay zekâ asistanı (Claude API)
+
+Asistan için bir Anthropic API anahtarı gerekir. Anahtar **koda ve repoya yazılmaz**; uygulama onu
+`ANTHROPIC_API_KEY` ortam değişkeninden okur.
+
+1. [console.anthropic.com](https://console.anthropic.com) adresinde hesap açıp **API Keys** bölümünden bir anahtar oluşturun.
+2. Kendi PowerShell pencerenizde anahtarı kullanıcı ortam değişkeni olarak kaydedin (`<anahtar>` yerine kendi anahtarınızı yazın):
+   ```powershell
+   [Environment]::SetEnvironmentVariable("ANTHROPIC_API_KEY", "<anahtar>", "User")
+   ```
+3. Visual Studio'yu kapatıp yeniden açın ve uygulamayı çalıştırın. Ribbon'daki **Akıllı Asistan** (F2) penceresini açın.
+
+Anahtar yoksa, geçersizse ya da internet bağlantısı yoksa uygulama çökmez; asistan penceresinde
+anlaşılır bir hata mesajı gösterilir. Uygulamanın geri kalanı anahtarsız da çalışır.
 
 ### Migration eklemek
 
@@ -90,9 +111,22 @@ Forms (arayüz)  →  Services (iş mantığı)  →  Data (EF Core, Repository<
 | `Data/` | `SmartHomeDbContext`, `IRepository<T>`, `Repository<T>`, `DbSeeder` |
 | `Services/` | `ServiceBase`, `AuthService`, `RoomService`, `DeviceService`, `UserService` |
 | `Security/` | `PasswordHasher` |
+| `Ai/` | `IAiAssistant`, `ClaudeAssistant` (Claude API), soyut `AssistantTool` ve araçları (`ListDevicesTool`, `SetDevicePowerTool`, `SetDeviceValueTool`) |
 | `Forms/` | `LoginForm` (XtraForm), `MainForm` (RibbonForm), tablo satır modelleri (`RoomRow`, `DeviceRow`) |
 | `Forms/Common/` | `ManagementFormBase` (liste ekranlarının atası), `EditDialogBase` (ekle/düzenle pencerelerinin atası) |
 | `Forms/Rooms`, `Forms/Devices`, `Forms/Users` | Yönetim ekranları ve ekle/düzenle pencereleri |
+| `Forms/AssistantForm` | Yapay zekâ asistanı penceresi |
+
+### Yapay zekâ asistanı nasıl çalışır?
+
+1. Kullanıcının mesajı, cihaz araçlarının (tool) tanımlarıyla birlikte Claude'a gönderilir (`claude-opus-5-5`).
+2. Claude bir işlem yapmak isterse araç çağırır (ör. `set_device_value(device_id: 3, value: 40)`).
+3. `ClaudeAssistant` aracı yerelde, `DeviceService` üzerinden çalıştırır; sonuç Claude'a geri gönderilir.
+4. Claude son cevabını yazana kadar döngü sürer; ana ekran değişen cihazlarla yenilenir.
+
+Güvenlik kuralları kodda uygulanır: asistan kapı kilidini **açamaz**, değer aralıklarının dışına çıkamaz
+ve kullanıcının yetkisi dışındaki işlemleri (cihaz ekleme/silme) yapamaz. Enerji önerisi ayrı bir
+konuşmada yalnızca okuma aracıyla üretilir, yani cihazları değiştiremez.
 
 ### Cihaz sınıf hiyerarşisi
 

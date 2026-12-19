@@ -23,7 +23,7 @@ tek bir masaüstü uygulamasından yönetmek:
 | Veritabanı (Access hariç), EF Core önerilir | SQLite + Entity Framework Core 10 |
 | GitHub, düzenli commit, README | Her aşama ayrı dal ve küçük, anlamlı commit'ler; README |
 | Gizli bilgiler repoya girmez | Claude API anahtarı ortam değişkeninden okunur (`ANTHROPIC_API_KEY`); `.gitignore` |
-| **Yapay zeka (zorunlu, +10)** | Claude API, `HttpClient` ile; doğal dil komutları + öneri |
+| **Yapay zeka (zorunlu, +10)** | Claude API (resmî Anthropic C# SDK, tool use); doğal dil komutları + enerji önerisi ✅ |
 | OOP kavramları | Bkz. bölüm 4 |
 | CRUD + birden fazla ilişkili tablo | Users, Rooms, Devices, Scenes, SceneActions, ActivityLogs |
 | Girdi doğrulama, anlamlı hata mesajları | Property'lerde doğrulama + `ValidationException` + kullanıcıya mesaj |
@@ -49,10 +49,10 @@ Klasörler: `Models/`, `Data/`, `Services/`, `Security/`, `Forms/`, `Migrations/
 |---|---|
 | Sınıf ve nesne | Room, User, Scene, ActivityLog ve cihaz sınıfları |
 | Kapsülleme | Doğrulamalı property'ler (boş ad, değer aralığı), `private set`, servislerde gizli repository |
-| Soyut sınıf | `EntityBase`, `Device`, `AdjustableDevice` |
+| Soyut sınıf | `EntityBase`, `Device`, `AdjustableDevice`, `AssistantTool` |
 | Kalıtım | `Light`, `Thermostat`, `Curtain` : `AdjustableDevice` : `Device`; `SmartPlug`, `Camera`, `DoorLock`, `Television` : `Device` (EF Core TPH); arayüzde `RoomManagementForm` vb. : `ManagementFormBase`, `RoomEditDialog` vb. : `EditDialogBase` |
 | Çok biçimlilik | `StatusText`, `EstimatedPowerWatts`, `TurnOn/TurnOff` her cihazda farklı (`override`) |
-| Interface | `IAdjustable`, `IRepository<T>`, `IAiClient` |
+| Interface | `IAdjustable`, `IRepository<T>`, `IAiAssistant` |
 | Generic yapılar | `Repository<T> where T : EntityBase`, `List<T>`, `Dictionary<DeviceType, Func<Device>>` (fabrika) |
 | İstisna yönetimi | Servislerde `try/catch`, `ValidationException`, veritabanı/HTTP hataları için kullanıcı mesajı |
 
@@ -99,11 +99,12 @@ Klasörler: `Models/`, `Data/`, `Services/`, `Security/`, `Forms/`, `Migrations/
 - [ ] Senaryo oluştur/düzenle/çalıştır
 - [ ] Günlük ekranı, filtreleme; Excel/PDF dışa aktarma
 
-### Aşama 7: Yapay zeka asistanı (Claude API)
-- [ ] `IAiClient` + `ClaudeClient` (`HttpClient`, Messages API, tool use ile cihaz komutları)
-- [ ] Asistan paneli: doğal dil komutu → cihaz işlemleri → sonuç mesajı
-- [ ] "Enerji önerisi al" düğmesi
-- [ ] API anahtarı yoksa/hata olursa anlaşılır mesaj
+### Aşama 7: Yapay zeka asistanı (Claude API) ✅
+- [x] `IAiAssistant` + `ClaudeAssistant` (resmî Anthropic C# SDK, Messages API, tool use ile cihaz komutları)
+- [x] Soyut `AssistantTool` ve araçlar: `list_devices`, `set_device_power`, `set_device_value`
+- [x] Asistan penceresi: doğal dil komutu → cihaz işlemleri → sonuç mesajı; ana ekran otomatik yenilenir
+- [x] "Enerji önerisi al" düğmesi (yalnızca okuma aracıyla, cihazları değiştirmez)
+- [x] API anahtarı yoksa/hata olursa anlaşılır mesaj; kapı kilidi asistanla açılamaz
 
 ### Aşama 8: Teslim
 - [ ] Hata yönetimi gözden geçirme, son testler
