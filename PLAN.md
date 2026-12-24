@@ -103,7 +103,7 @@ Klasörler: `Models/`, `Data/`, `Services/`, `Security/`, `Forms/`, `Migrations/
 ### Aşama 7: Yapay zeka asistanı ✅
 - [x] `IAiAssistant` + `ClaudeAssistant` (resmî Anthropic C# SDK, Messages API, tool use ile cihaz komutları)
 - [x] Ücretsiz `GeminiAssistant` ve ortak `AssistantBase` (varsayılan sağlayıcı)
-- [ ] Gerçek API anahtarıyla deneme
+- [x] Gerçek Gemini anahtarıyla deneme: komut, kapı kilidi reddi ve enerji önerisi
 - [x] Soyut `AssistantTool` ve araçlar: `list_devices`, `set_device_power`, `set_device_value`
 - [x] Asistan penceresi: doğal dil komutu → cihaz işlemleri → sonuç mesajı; ana ekran otomatik yenilenir
 - [x] "Enerji önerisi al" düğmesi (yalnızca okuma aracıyla, cihazları değiştirmez)
