@@ -187,7 +187,7 @@ classDiagram
 | `docs/screenshots/senaryolar.png`, `senaryo-duzenle.png` | Senaryo listesi ve senaryo düzenleme |
 | `docs/screenshots/asistan.png` | Yapay zekâ asistanı |
 | `docs/screenshots/gunluk.png` | Aktivite günlüğü |
-| *[ekleyin]* | Asistanla gerçek bir komut ve enerji önerisi (API anahtarı ayarlandıktan sonra) |
+| `docs/screenshots/asistan-oneri.png` | Asistanın enerji önerisi |
 
 ## 7. Karşılaşılan zorluklar ve çözümler
 
