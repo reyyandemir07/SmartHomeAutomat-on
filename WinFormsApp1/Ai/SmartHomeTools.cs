@@ -110,10 +110,8 @@ namespace WinFormsApp1.Ai
 
             try
             {
-                Device updated = _devices.SetValue(id, value);
                 // "Lambayı %50 yap" diyen kullanıcı cihazın açılmasını da bekler.
-                if (!updated.IsActive)
-                    updated = _devices.SetPower(id, true);
+                Device updated = _devices.SetValue(id, value, turnOn: true);
                 return new ToolOutcome($"{updated.DeviceName}: {updated.StatusText}", DataChanged: true);
             }
             catch (ValidationException ex)

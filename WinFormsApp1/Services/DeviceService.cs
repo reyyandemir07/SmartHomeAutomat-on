@@ -78,12 +78,17 @@ namespace WinFormsApp1.Services
             else d.TurnOff();
         });
 
-        /// <summary>Ayarlanabilir cihazın değerini değiştirir; aralık dışıysa ValidationException.</summary>
-        public Device SetValue(int deviceId, int value) => Modify(deviceId, d =>
+        /// <summary>
+        /// Ayarlanabilir cihazın değerini değiştirir; aralık dışıysa ValidationException.
+        /// <paramref name="turnOn"/> verilirse cihaz aynı işlemde açılır (günlüğe tek kayıt düşer).
+        /// </summary>
+        public Device SetValue(int deviceId, int value, bool turnOn = false) => Modify(deviceId, d =>
         {
             if (d is not IAdjustable adjustable)
                 throw new ValidationException($"{d.DeviceName} ayarlanabilir bir cihaz değil.");
             adjustable.SetValue(value);
+            if (turnOn)
+                d.TurnOn();
         });
 
         /// <summary>Evdeki tüm cihazların anlık toplam tahmini tüketimi (watt).</summary>

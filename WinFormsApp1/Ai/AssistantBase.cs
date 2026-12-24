@@ -29,7 +29,7 @@ namespace WinFormsApp1.Ai
             "list_devices ile doğru cihazı ve id'sini bul; birden fazla cihaz eşleşiyor ve istek belirsizse " +
             "hangisini kastettiğini sor. İşlemden sonra ne yaptığını tek cümleyle özetle. " +
             "Bir araç hata döndürürse nedenini kullanıcıya açıkla. Akıllı evle ilgisiz konularda kısaca " +
-            "yardımcı olamayacağını söyle.";
+            "yardımcı olamayacağını söyle. Düz metin yaz; yıldız, diyez gibi Markdown işaretleri kullanma.";
 
         private const string EnergyPrompt =
             "Evdeki cihazların şu anki durumuna list_devices ile bak ve enerji tasarrufu için en fazla 5 " +
@@ -101,7 +101,7 @@ namespace WinFormsApp1.Ai
                     messages.Add(turn.Message);
 
                     if (turn.ToolCalls.Count == 0)
-                        return new AssistantReply(turn.Text, actions, actions.Count > 0);
+                        return new AssistantReply(ToPlainText(turn.Text), actions, actions.Count > 0);
 
                     var results = new List<(ToolCall, ToolOutcome)>();
                     foreach (ToolCall call in turn.ToolCalls)
@@ -138,6 +138,9 @@ namespace WinFormsApp1.Ai
                 throw ex as AiUnavailableException ?? new AiUnavailableException(reason, ex);
             }
         }
+
+        /// <summary>Pencere Markdown göstermez; model yine de kalın yazı işareti gönderirse temizlenir.</summary>
+        private static string ToPlainText(string text) => text.Replace("**", string.Empty);
 
         private static ToolOutcome RunTool(IEnumerable<AssistantTool> available, ToolCall call)
         {
