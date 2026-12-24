@@ -11,7 +11,7 @@ tek bir masaüstü uygulamasından yönetmek:
 - Cihazlar açılıp kapatılır; ayarlanabilir değeri olanlar (parlaklık, sıcaklık, perde açıklığı) değiştirilir.
 - Senaryolar ("Evden Çıkış", "Gece Modu") tek tıkla birden çok cihazı yönetir.
 - Tüm işlemler **aktivite günlüğüne** yazılır; raporlanabilir ve dışa aktarılabilir.
-- **Yapay zeka asistanı** (Claude API): "Salonu karart, klimayı 22 yap" gibi doğal dil komutlarını uygular,
+- **Yapay zeka asistanı** (Gemini API, alternatif Claude API): "Salonu karart, klimayı 22 yap" gibi doğal dil komutlarını uygular,
   günlüğe ve cihaz durumuna bakarak enerji tasarrufu önerileri üretir.
 
 ## 2. Föy kurallarına uyum
@@ -22,8 +22,8 @@ tek bir masaüstü uygulamasından yönetmek:
 | **DevExpress arayüz (zorunlu)** | XtraForm, RibbonControl, GridControl, LayoutControl, TileControl, XtraReports/grid dışa aktarma |
 | Veritabanı (Access hariç), EF Core önerilir | SQLite + Entity Framework Core 10 |
 | GitHub, düzenli commit, README | Her aşama ayrı dal ve küçük, anlamlı commit'ler; README |
-| Gizli bilgiler repoya girmez | Claude API anahtarı ortam değişkeninden okunur (`ANTHROPIC_API_KEY`); `.gitignore` |
-| **Yapay zeka (zorunlu, +10)** | Claude API (resmî Anthropic C# SDK, tool use); doğal dil komutları + enerji önerisi ✅ |
+| Gizli bilgiler repoya girmez | API anahtarı ortam değişkeninden okunur (`GEMINI_API_KEY` veya `ANTHROPIC_API_KEY`); `.gitignore` |
+| **Yapay zeka (zorunlu, +10)** | Gemini API (ücretsiz katman, function calling), alternatif Claude API; doğal dil komutları + enerji önerisi ✅ |
 | OOP kavramları | Bkz. bölüm 4 |
 | CRUD + birden fazla ilişkili tablo | Users, Rooms, Devices, Scenes, SceneActions, ActivityLogs |
 | Girdi doğrulama, anlamlı hata mesajları | Property'lerde doğrulama + `ValidationException` + kullanıcıya mesaj |
@@ -34,7 +34,7 @@ tek bir masaüstü uygulamasından yönetmek:
 ```
 UI (Forms, DevExpress)
    │  yalnızca servisleri çağırır
-Business (Services)      AuthService, DeviceService, RoomService, UserService, SceneService, ActivityLogService; Ai: IAiAssistant, ClaudeAssistant
+Business (Services)      AuthService, DeviceService, RoomService, UserService, SceneService, ActivityLogService; Ai: IAiAssistant, AssistantBase, GeminiAssistant, ClaudeAssistant
    │  IRepository<T> üzerinden
 DataAccess (Data)        SmartHomeDbContext, Repository<T>, DbSeeder
    │
@@ -100,8 +100,10 @@ Klasörler: `Models/`, `Data/`, `Services/`, `Security/`, `Forms/`, `Migrations/
 - [x] Tüm işlemler günlüğe yazılır (`ServiceBase.Log`, işlemle aynı SaveChanges)
 - [x] Günlük ekranı: tarih/tür/metin filtresi; Excel/PDF dışa aktarma; yönetici için eski kayıt temizleme
 
-### Aşama 7: Yapay zeka asistanı (Claude API) ✅
+### Aşama 7: Yapay zeka asistanı ✅
 - [x] `IAiAssistant` + `ClaudeAssistant` (resmî Anthropic C# SDK, Messages API, tool use ile cihaz komutları)
+- [x] Ücretsiz `GeminiAssistant` ve ortak `AssistantBase` (varsayılan sağlayıcı)
+- [ ] Gerçek API anahtarıyla deneme
 - [x] Soyut `AssistantTool` ve araçlar: `list_devices`, `set_device_power`, `set_device_value`
 - [x] Asistan penceresi: doğal dil komutu → cihaz işlemleri → sonuç mesajı; ana ekran otomatik yenilenir
 - [x] "Enerji önerisi al" düğmesi (yalnızca okuma aracıyla, cihazları değiştirmez)

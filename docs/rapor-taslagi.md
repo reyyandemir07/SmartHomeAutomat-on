@@ -21,7 +21,7 @@ Akıllı Ev Otomasyonu, evdeki odaları ve akıllı cihazları (lamba, termostat
 kamera, kapı kilidi, televizyon) tek bir masaüstü uygulamasından yönetmeyi sağlayan bir Windows Forms
 uygulamasıdır. Kullanıcılar rol tabanlı olarak giriş yapar; yönetici oda, cihaz, kullanıcı ve senaryo
 kayıtlarını yönetir, her kullanıcı cihazları kontrol edip senaryo çalıştırabilir. Tüm işlemler aktivite
-günlüğüne kaydedilir. Uygulamanın yapay zekâ özelliği, Anthropic Claude API ile çalışan bir asistandır:
+günlüğüne kaydedilir. Uygulamanın yapay zekâ özelliği, Google Gemini API ile çalışan bir asistandır:
 kullanıcı "salondaki lambayı %40 yap" gibi doğal dil komutları yazar, asistan bu komutları cihaz
 işlemlerine çevirir. Ayrıca cihazların anlık durumuna göre enerji tasarrufu önerileri üretir.
 Proje katmanlı mimariyle geliştirilmiş, soyut sınıf, kalıtım, çok biçimlilik, arayüz ve generic yapılar
@@ -36,7 +36,7 @@ gibi nesne tabanlı programlama kavramları belirgin şekilde kullanılmıştır
 | Veritabanı | SQLite | Kurulum gerektirmeyen dosya tabanlı veritabanı (Access yasak) |
 | Veri erişimi | Entity Framework Core 10 (Code First, migration) | Tablolar sınıflardan üretilir, şema değişiklikleri migration ile izlenir |
 | Güvenlik | PBKDF2-SHA256 şifre hash'leme | Düz şifre saklanmaz |
-| Yapay zekâ | Anthropic Claude API, resmî `Anthropic` C# SDK (Messages API + tool use) | Doğal dil komutları ve öneri üretimi |
+| Yapay zekâ | Google Gemini API (REST, function calling); alternatif: Anthropic Claude API | Doğal dil komutları ve öneri üretimi; Gemini'nin ücretsiz katmanı var |
 | Sürüm kontrolü | Git, GitHub (aşama başına dal + pull request) | Föy gereği |
 
 ## 4. Veritabanı (ER şeması)
@@ -98,7 +98,7 @@ erDiagram
 
 ```
 Forms (arayüz) → Services (iş kuralları, yetki) → Data (EF Core, Repository<T>) → Models (varlıklar)
-                ↘ Ai (Claude asistanı, araçlar) → Services
+                ↘ Ai (Gemini/Claude asistanı, araçlar) → Services
 ```
 
 Arayüz veritabanına doğrudan erişmez; her işlem bir servis üzerinden yapılır. Servisler kısa ömürlü
@@ -152,24 +152,25 @@ classDiagram
 |---|---|
 | Sınıf / nesne | `Room`, `User`, `Scene`, `SceneAction`, `ActivityLog`, cihaz sınıfları, servisler |
 | Kapsülleme | Doğrulama property setter'larında: boş oda adı, kullanıcı adı kuralları, değer aralığı (`ValidationException`). `IsActive` ve `Value` dışarıdan doğrudan değiştirilemez (`protected set`); yalnızca `TurnOn/TurnOff/SetValue` ile değişir |
-| Soyut sınıf | `EntityBase`, `Device`, `AdjustableDevice`, `ServiceBase`, `AssistantTool` |
-| Kalıtım | 7 cihaz sınıfı; `RoomService` vb. : `ServiceBase`; arayüzde `RoomManagementForm` vb. : `ManagementFormBase`, `RoomEditDialog` vb. : `EditDialogBase`; `ListDevicesTool` vb. : `AssistantTool` |
+| Soyut sınıf | `EntityBase`, `Device`, `AdjustableDevice`, `ServiceBase`, `AssistantTool`, `AssistantBase<TMessage>` |
+| Kalıtım | 7 cihaz sınıfı; `RoomService` vb. : `ServiceBase`; arayüzde `RoomManagementForm` vb. : `ManagementFormBase`, `RoomEditDialog` vb. : `EditDialogBase`; `ListDevicesTool` vb. : `AssistantTool`; `GeminiAssistant` ve `ClaudeAssistant` : `AssistantBase` |
 | Çok biçimlilik | `StatusText` (kamera "Kayıtta", kilit "Kilitli"), `EstimatedPowerWatts` (termostat sıcaklık farkına göre), `TurnOn/TurnOff` her cihazda farklı; asistan araçlarının `Execute` metodu; yönetim ekranlarında `LoadRows/AddItem/EditItem` |
 | Interface | `IAdjustable`, `IRepository<T>`, `IAiAssistant` (arayüz yalnızca bu soyutlamayı bilir; testte sahte asistan kullanıldı) |
 | Generic | `Repository<T> where T : EntityBase`, `EditDialogBase.AddField<TEditor>`, `Execute<TResult>` |
-| Fabrika deseni | `DeviceFactory`: `Dictionary<DeviceType, Func<Device>>` ile türe göre nesne üretir |
+| Fabrika deseni | `DeviceFactory`: `Dictionary<DeviceType, Func<Device>>` ile türe göre nesne üretir; `AssistantFactory`: tanımlı API anahtarına göre asistan seçer |
+| Şablon metot deseni | `AssistantBase` araç döngüsünü yazar; alt sınıflar yalnızca kendi API'lerine özgü adımları (`SendAsync`, `CreateToolResultMessage`, `Describe`) tanımlar |
 | İstisna yönetimi | `ValidationException` (kullanıcı hatası), `UnauthorizedAccessException` (yetki), `DbUpdateException` → anlaşılır mesaj, `AiUnavailableException` (API anahtarı yok, ağ hatası, kota) |
 
 ### 5.4 Yapay zekâ asistanının çalışması
 
 1. Kullanıcı mesajı ve araç tanımları (`list_devices`, `set_device_power`, `set_device_value`)
-   Claude'a gönderilir.
-2. Claude gerekirse bir araç çağırır; `ClaudeAssistant` aracı yerelde `DeviceService` ile çalıştırır
-   ve sonucu Claude'a geri yollar. Claude son cevabını yazana kadar döngü sürer.
+   modele (Gemini) gönderilir.
+2. Model gerekirse bir araç çağırır; `AssistantBase` aracı yerelde `DeviceService` ile çalıştırır
+   ve sonucu modele geri yollar. Model son cevabını yazana kadar döngü sürer.
 3. Güvenlik kuralları modelin insafına bırakılmaz, **kodda** uygulanır: asistan kapı kilidini açamaz,
    değer aralığı dışına çıkamaz, cihaz ekleme/silme gibi yetki isteyen işlemleri yapamaz.
 4. Enerji önerisi ayrı bir konuşmada yalnızca okuma aracıyla üretilir, yani cihazları değiştiremez.
-5. API anahtarı koda/repoya yazılmaz; `ANTHROPIC_API_KEY` ortam değişkeninden okunur.
+5. API anahtarı koda/repoya yazılmaz; `GEMINI_API_KEY` ortam değişkeninden okunur.
 
 ## 6. Ekran görüntüleri
 
@@ -203,6 +204,9 @@ classDiagram
   Kural sistem komutuna yazılmakla kalmadı, araç sınıfının içinde kodla engellendi.
 - **API anahtarının gizliliği:** Föy gereği anahtar repoya yüklenmemeli. Anahtar ortam değişkeninden
   okunur; anahtar yoksa uygulama çökmez, asistan penceresi anlaşılır bir mesaj gösterir.
+- **Yapay zekâ servisinin ücreti:** Asistan önce Claude API ile yazıldı, ancak bu servisin ücretsiz katmanı
+  yok. Arayüz `IAiAssistant` soyutlamasına bağlı olduğu için ücretsiz katmanı olan Gemini, ekran ve araç
+  kodları neredeyse hiç değişmeden ikinci bir sınıf olarak eklendi.
 - [Kendi yaşadığınız başka bir zorluğu ekleyin.]
 
 ## 8. Sonuç
@@ -220,7 +224,7 @@ Bu projenin geliştirilmesinde yapay zekâ araçlarından yararlanılmıştır:
 - **Claude Code (Anthropic):** planlama, kod yazımı, hata ayıklama ve dokümantasyon sürecinde
   yardımcı olarak kullanıldı. Yapay zekâ ile birlikte yazılan commit'ler `Co-Authored-By: Claude`
   satırıyla işaretlenmiştir; commit geçmişi geliştirmenin gerçek sırasını ve tarihlerini gösterir.
-- **Claude API:** uygulamanın kendisindeki asistan özelliği (doğal dil komutları, enerji önerileri).
+- **Google Gemini API:** uygulamanın kendisindeki asistan özelliği (doğal dil komutları, enerji önerileri).
 
 [Kendi katkınızı açıkça yazın: hangi kararları siz verdiniz, hangi kısımları test ettiniz/değiştirdiniz,
 kodun hangi bölümlerini açıklayabildiğinizi belirtin. Sunumda kodu anlatabilmeniz beklenir.]
