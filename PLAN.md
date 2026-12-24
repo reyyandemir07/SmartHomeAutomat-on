@@ -112,8 +112,8 @@ Klasörler: `Models/`, `Data/`, `Services/`, `Security/`, `Forms/`, `Migrations/
 ### Aşama 8: Teslim
 - [x] Hata yönetimi gözden geçirme (genel hata yakalayıcı, günlük hatası girişi engellemez), son testler: 83 otomatik kontrol başarılı
 - [x] README'ye ekran görüntüleri
-- [ ] Yazılı rapor (kapak, özet, teknolojiler, ER şeması, sınıf yapısı, ekran görüntüleri, zorluklar, sonuç);
-      taslak: [docs/rapor-taslagi.md](docs/rapor-taslagi.md), öğrenci tarafından tamamlanacak
+- [x] Final raporu, örnek rapor düzeninde: [Rapor/Reyyan_Demir_235542014_Rapor.pdf](Rapor/Reyyan_Demir_235542014_Rapor.pdf)
+- [x] Kurulum dosyası betiği (Inno Setup): [Kurulum/setup.iss](Kurulum/setup.iss)
 - [x] Sunum/demo senaryosu: [docs/demo-senaryosu.md](docs/demo-senaryosu.md)
 - [x] Repo herkese açık (public)
 

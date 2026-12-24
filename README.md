@@ -178,7 +178,8 @@ sınıf olduğunu belirtir.
 ## Belgeler
 
 - [PLAN.md](PLAN.md): föy kurallarına uyum, mimari ve aşamalar
-- [docs/rapor-taslagi.md](docs/rapor-taslagi.md): yazılı rapor taslağı (ER şeması, sınıf diyagramı)
+- [Final raporu (PDF)](Rapor/Reyyan_Demir_235542014_Rapor.pdf): UML diyagramları, ER şeması, tüm formlar ve kurulum adımları
+- [Kurulum/setup.iss](Kurulum/setup.iss): kurulum dosyasını (.exe) üreten Inno Setup betiği
 - [docs/demo-senaryosu.md](docs/demo-senaryosu.md): canlı demo adımları
 
 ## Yapay zeka kullanımı hakkında
