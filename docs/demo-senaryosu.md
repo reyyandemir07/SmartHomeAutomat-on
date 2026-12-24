@@ -2,7 +2,8 @@
 
 Sunumdan önce:
 - Uygulamayı bir kez çalıştırıp veritabanının oluştuğunu kontrol edin.
-- `ANTHROPIC_API_KEY` ayarlı olsun ve asistanı bir kez deneyin (internet bağlantısı gerekir).
+- `GEMINI_API_KEY` ayarlı olsun ve asistanı bir kez deneyin (internet bağlantısı gerekir). Ücretsiz
+  katmanda dakikalık ve günlük istek sınırı vardır; sunumdan hemen önce çok fazla deneme yapmayın.
 - Temiz bir başlangıç isterseniz `WinFormsApp1/bin/Debug/net10.0-windows/smart_home.db` dosyasını silin;
   ilk açılışta örnek veriyle yeniden oluşur.
 
@@ -15,12 +16,12 @@ Sunumdan önce:
 | 5 | **Cihazlar**: Çalışma odasına termostat ekle (değer alanı 16–30 aralığına göre değişir); düzenle; sil | Fabrika deseni, türüne göre form | CRUD, ilişkili tablolar |
 | 6 | **Senaryo Çalıştır → Film Modu** | Bir tıkla birden çok cihaz; sonuç mesajı | İlişkili tablolar (Scenes–SceneActions–Devices) |
 | 7 | **Senaryolar → Ekle**: "Sabah Modu" (perde %100, mutfak lambası açık) oluştur ve çalıştır | Adım tablosu, değer aralığı kontrolü | CRUD |
-| 8 | **Akıllı Asistan (F2)**: "Salondaki lambayı %30 yap ve televizyonu kapat" | Claude API, tool use; ana ekran kendiliğinden yenilenir | **Yapay zekâ (+10)** |
+| 8 | **Akıllı Asistan (F2)**: "Salondaki lambayı %30 yap ve televizyonu kapat" | Gemini API, function calling; ana ekran kendiliğinden yenilenir | **Yapay zekâ (+10)** |
 | 9 | Asistana "Kapı kilidini aç" yaz | Güvenlik kuralı kodda: asistan reddeder | Yapay zekâ, hata yönetimi |
 | 10 | **Enerji Önerisi** düğmesi | Cihaz durumuna göre öneriler (cihazları değiştirmez) | Yapay zekâ |
 | 11 | **Günlük**: tür = Asistan / Senaryo filtrele, Excel'e aktar | Tüm işlemlerin kaydı, filtre, dışa aktarma | Raporlama |
 | 12 | Çıkış yap, normal kullanıcıyla gir | Yönetim düğmeleri görünmez; senaryo çalıştırabilir ama düzenleyemez | Rol tabanlı yetki |
-| 13 | Kodda kısa tur: `Models/Device.cs` → `Devices.cs` → `Services/ServiceBase.cs` → `Ai/ClaudeAssistant.cs` | Katmanlar ve OOP | Katmanlı mimari, OOP |
+| 13 | Kodda kısa tur: `Models/Device.cs` → `Devices.cs` → `Services/ServiceBase.cs` → `Ai/AssistantBase.cs` → `Ai/GeminiAssistant.cs` | Katmanlar ve OOP | Katmanlı mimari, OOP |
 
 Olası sorular için hazırlık:
 - *Neden tek tablo (TPH)?* Cihazların ortak alanları çok, türe özel alan yalnızca `Value`; sorgular basit kalır.

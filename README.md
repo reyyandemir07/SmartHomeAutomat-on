@@ -43,7 +43,7 @@ Nesne Tabanlı Programlama dersi dönem projesidir.
 - Kullanıcı rolü değiştirme, şifre sıfırlama; her kullanıcı için kendi şifresini değiştirme
 - Girdi doğrulama ve anlamlı uyarılar (boş ad, aynı oda/kullanıcı adı, değer aralığı, son yöneticiyi silme engeli vb.)
 - İlk açılışta veritabanı ve örnek veri otomatik oluşturulur
-- **Yapay zekâ asistanı (Claude API):** doğal dil komutlarıyla cihaz kontrolü
+- **Yapay zekâ asistanı (Google Gemini API):** doğal dil komutlarıyla cihaz kontrolü
   ("salondaki lambayı %40 yap", "yatak odası termostatını 24 dereceye ayarla") ve
   cihazların anlık durumuna göre **enerji tasarrufu önerileri**
 - **Senaryolar:** tek tıkla birden çok cihazı ayarlama ("Evden Çıkış", "Eve Geliş", "Gece Modu", "Film Modu");
@@ -59,7 +59,7 @@ Nesne Tabanlı Programlama dersi dönem projesidir.
 | Arayüz | Windows Forms, DevExpress WinForms 26.1 |
 | Veritabanı | SQLite |
 | Veri erişimi | Entity Framework Core 10 (Code First, migration) |
-| Yapay zeka | Anthropic Claude API (resmî `Anthropic` C# SDK, Messages API + tool use) |
+| Yapay zeka | Google Gemini API (REST, function calling); alternatif: Anthropic Claude API (resmî `Anthropic` C# SDK) |
 
 ## Kurulum ve çalıştırma
 
@@ -79,17 +79,23 @@ Nesne Tabanlı Programlama dersi dönem projesidir.
 
 Veritabanı (`smart_home.db`) uygulamanın çalıştığı klasörde ilk açılışta oluşturulur ve repoya eklenmez.
 
-### Yapay zekâ asistanı (Claude API)
+### Yapay zekâ asistanı (Gemini API)
 
-Asistan için bir Anthropic API anahtarı gerekir. Anahtar **koda ve repoya yazılmaz**; uygulama onu
-`ANTHROPIC_API_KEY` ortam değişkeninden okur.
+Asistan için bir API anahtarı gerekir. Google Gemini'nin ücretsiz katmanı yeterlidir, kredi kartı istemez.
+Anahtar **koda ve repoya yazılmaz**; uygulama onu `GEMINI_API_KEY` ortam değişkeninden okur.
 
-1. [console.anthropic.com](https://console.anthropic.com) adresinde hesap açıp **API Keys** bölümünden bir anahtar oluşturun.
+1. [aistudio.google.com](https://aistudio.google.com) adresine Google hesabınızla girip **Get API key** ile bir anahtar oluşturun.
 2. Kendi PowerShell pencerenizde anahtarı kullanıcı ortam değişkeni olarak kaydedin (`<anahtar>` yerine kendi anahtarınızı yazın):
    ```powershell
-   [Environment]::SetEnvironmentVariable("ANTHROPIC_API_KEY", "<anahtar>", "User")
+   [Environment]::SetEnvironmentVariable("GEMINI_API_KEY", "<anahtar>", "User")
    ```
 3. Visual Studio'yu kapatıp yeniden açın ve uygulamayı çalıştırın. Ribbon'daki **Akıllı Asistan** (F2) penceresini açın.
+
+Ücretsiz katmanda gönderilen içerik (komutlar, oda ve cihaz adları) Google tarafından ürün geliştirmede
+kullanılabilir; asistana kişisel bilgi yazmayın.
+
+**Alternatif:** Anthropic Claude API de desteklenir (ücretlidir). `GEMINI_API_KEY` tanımlı değilken
+`ANTHROPIC_API_KEY` tanımlanırsa uygulama kendiliğinden Claude'u kullanır.
 
 Anahtar yoksa, geçersizse ya da internet bağlantısı yoksa uygulama çökmez; asistan penceresinde
 anlaşılır bir hata mesajı gösterilir. Uygulamanın geri kalanı anahtarsız da çalışır.
@@ -117,7 +123,7 @@ Forms (arayüz)  →  Services (iş mantığı)  →  Data (EF Core, Repository<
 | `Data/` | `SmartHomeDbContext`, `IRepository<T>`, `Repository<T>`, `DbSeeder` |
 | `Services/` | `ServiceBase`, `AuthService`, `RoomService`, `DeviceService`, `UserService`, `SceneService`, `ActivityLogService` |
 | `Security/` | `PasswordHasher` |
-| `Ai/` | `IAiAssistant`, `ClaudeAssistant` (Claude API), soyut `AssistantTool` ve araçları (`ListDevicesTool`, `SetDevicePowerTool`, `SetDeviceValueTool`) |
+| `Ai/` | `IAiAssistant`, soyut `AssistantBase<TMessage>` ve alt sınıfları `GeminiAssistant` / `ClaudeAssistant`, `AssistantFactory`, `ApiKeys`, soyut `AssistantTool` ve araçları (`ListDevicesTool`, `SetDevicePowerTool`, `SetDeviceValueTool`) |
 | `Forms/` | `LoginForm` (XtraForm), `MainForm` (RibbonForm), tablo satır modelleri (`RoomRow`, `DeviceRow`) |
 | `Forms/Common/` | `ManagementFormBase` (liste ekranlarının atası), `EditDialogBase` (ekle/düzenle pencerelerinin atası) |
 | `Forms/Rooms`, `Forms/Devices`, `Forms/Users` | Yönetim ekranları ve ekle/düzenle pencereleri |
@@ -127,10 +133,10 @@ Forms (arayüz)  →  Services (iş mantığı)  →  Data (EF Core, Repository<
 
 ### Yapay zekâ asistanı nasıl çalışır?
 
-1. Kullanıcının mesajı, cihaz araçlarının (tool) tanımlarıyla birlikte Claude'a gönderilir (`claude-opus-5-5`).
-2. Claude bir işlem yapmak isterse araç çağırır (ör. `set_device_value(device_id: 3, value: 40)`).
-3. `ClaudeAssistant` aracı yerelde, `DeviceService` üzerinden çalıştırır; sonuç Claude'a geri gönderilir.
-4. Claude son cevabını yazana kadar döngü sürer; ana ekran değişen cihazlarla yenilenir.
+1. Kullanıcının mesajı, cihaz araçlarının (tool) tanımlarıyla birlikte modele gönderilir (`gemini-3.6-flash`).
+2. Model bir işlem yapmak isterse araç çağırır (ör. `set_device_value(device_id: 3, value: 40)`).
+3. `AssistantBase` aracı yerelde, `DeviceService` üzerinden çalıştırır; sonuç modele geri gönderilir.
+4. Model son cevabını yazana kadar döngü sürer; ana ekran değişen cihazlarla yenilenir.
 
 Güvenlik kuralları kodda uygulanır: asistan kapı kilidini **açamaz**, değer aralıklarının dışına çıkamaz
 ve kullanıcının yetkisi dışındaki işlemleri (cihaz ekleme/silme) yapamaz. Enerji önerisi ayrı bir
