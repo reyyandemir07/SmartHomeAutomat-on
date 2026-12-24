@@ -58,7 +58,7 @@ namespace WinFormsApp1
                 }
 
                 // Her oturuma yeni asistan: önceki kullanıcının sohbet geçmişi taşınmaz.
-                using var main = new MainForm(rooms, devices, users, scenes, activity, new ClaudeAssistant(devices, activity));
+                using var main = new MainForm(rooms, devices, users, scenes, activity, AssistantFactory.Create(devices, activity));
                 Application.Run(main);
 
                 if (!main.LoggedOut)

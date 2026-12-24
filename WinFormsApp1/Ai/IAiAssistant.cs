@@ -13,11 +13,14 @@ namespace WinFormsApp1.Ai
     }
 
     /// <summary>
-    /// Doğal dil asistanı. Arayüz bu soyutlamaya bağlıdır; Claude dışında bir servise
+    /// Doğal dil asistanı. Arayüz bu soyutlamaya bağlıdır; Gemini ve Claude dışında bir servise
     /// geçmek veya test için sahte bir asistan kullanmak gerekirse yalnızca yeni bir sınıf yazılır.
     /// </summary>
     public interface IAiAssistant
     {
+        /// <summary>Asistan kullanıma hazır değilse (ör. anahtar yok) gösterilecek uyarı; hazırsa null.</summary>
+        string? SetupWarning => null;
+
         /// <summary>Kullanıcının mesajını işler; gerekirse cihaz komutlarını çalıştırır.</summary>
         Task<AssistantReply> AskAsync(string message, CancellationToken cancellationToken = default);
 

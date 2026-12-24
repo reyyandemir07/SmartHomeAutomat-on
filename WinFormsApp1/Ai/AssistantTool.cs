@@ -31,9 +31,16 @@ namespace WinFormsApp1.Ai
         protected static bool TryGetInt(IReadOnlyDictionary<string, JsonElement> input, string key, out int value)
         {
             value = 0;
-            return input.TryGetValue(key, out JsonElement e)
-                   && e.ValueKind == JsonValueKind.Number
-                   && e.TryGetInt32(out value);
+            if (!input.TryGetValue(key, out JsonElement e) || e.ValueKind != JsonValueKind.Number)
+                return false;
+            if (e.TryGetInt32(out value))
+                return true;
+
+            // Bazı modeller tam sayıyı 40.0 biçiminde gönderir; kesirli değer ise kabul edilmez.
+            if (!e.TryGetDouble(out double number) || number != Math.Truncate(number) || Math.Abs(number) > int.MaxValue)
+                return false;
+            value = (int)number;
+            return true;
         }
 
         protected static bool TryGetBool(IReadOnlyDictionary<string, JsonElement> input, string key, out bool value)

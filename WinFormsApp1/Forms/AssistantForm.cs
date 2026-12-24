@@ -33,9 +33,8 @@ namespace WinFormsApp1.Forms
                          "\"Salondaki lambayı %40 yap\", \"Yatak odası termostatını 24 dereceye ayarla\", " +
                          "\"Mutfakta açık cihaz var mı?\"");
 
-            if (!ClaudeAssistant.HasApiKey())
-                AppendSystem("Uyarı: ANTHROPIC_API_KEY ortam değişkeni bulunamadı. Asistanı kullanmak için " +
-                             "README'deki \"Yapay zekâ asistanı\" adımlarını uygulayın.");
+            if (_assistant.SetupWarning is { } warning)
+                AppendSystem("Uyarı: " + warning);
         }
 
         private void BuildLayout()
